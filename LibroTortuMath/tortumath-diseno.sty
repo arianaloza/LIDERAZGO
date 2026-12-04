@@ -42,27 +42,25 @@
   \draw[white,opacity=0.6,line width=0.6pt] (-0.62,0.38) -- (0.62,0.38);
 \end{tikzpicture}}
 
-%% Las imagenes se cargan desde imagenes; se prefiere PNG y se admite JPG.
+%% Las imagenes se cargan desde imagenes/ (PNG sin fondo de Tortu).
 \newcommand{\tmtilcayoimagen}[2]{%
   \begin{minipage}[c][#1][c]{#1}\centering
   \includegraphics[width=#1,height=#1,keepaspectratio]{#2}%
   \end{minipage}}
-\newcommand{\tilcayo}[2][1.5cm]{%
-  \IfFileExists{imagenes/Tilcayo_#2.png}{%
-    \tmtilcayoimagen{#1}{imagenes/Tilcayo_#2.png}%
-  }{%
-    \IfFileExists{imagenes/Tilcayo_#2.jpg}{%
-      \tmtilcayoimagen{#1}{imagenes/Tilcayo_#2.jpg}%
-    }{%
-      \ifcsname tmimagenavisada#2\endcsname\else
-        \PackageWarningNoLine{tortumath-diseno}{Falta imagenes/Tilcayo_#2.png o .jpg}%
-        \expandafter\gdef\csname tmimagenavisada#2\endcsname{1}%
-      \fi
-      \resizebox*{#1}{#1}{\fcolorbox{tmAzul}{tmAzulClaro}{%
-        \parbox[c][2cm][c]{2cm}{%
-        \normalfont\centering\sffamily\scriptsize\color{tmNavy}Tilcayo\\#2\\Imagen pendiente}}}%
-    }%
-  }}
+\newcommand{\tmtortudef}[2]{\expandafter\def\csname tmtortu@#1\endcsname{#2}}
+\tmtortudef{portada}{imagenes/TortuLogo.png}
+\tmtortudef{celebrando}{imagenes/TortuCelebrando.png}
+\tmtortudef{normal}{imagenes/TortuNormal.png}
+\tmtortudef{pensando}{imagenes/TortuPensativo.png}
+\tmtortudef{reto}{imagenes/TortuReto.png}
+\tmtortudef{saludando}{imagenes/TortuSaludando.png}
+\tmtortudef{senalando}{imagenes/TortuSenalando.png}
+\tmtortudef{triste}{imagenes/TortuTriste.png}
+\newcommand{\tmtortuarchivo}[1]{%
+  \ifcsname tmtortu@#1\endcsname\csname tmtortu@#1\endcsname\else imagenes/TortuNormal.png\fi}
+\newcommand{\tortumascota}[2][1.5cm]{%
+  \tmtilcayoimagen{#1}{\tmtortuarchivo{#2}}}
+\let\tilcayo\tortumascota
 
 %% ---------- Espiral aurea (decoracion) ----------
 \newcommand{\tmespiral}[2]{% #1 = estilo del trazo, #2 = vueltas (grados)

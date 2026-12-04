@@ -1,27 +1,80 @@
 \begin{titlepage}
 \thispagestyle{empty}
+\definecolor{tmBosqueOscuro}{HTML}{052018}
+\definecolor{tmBosqueMedio}{HTML}{0B3B2E}
+\definecolor{tmMenta}{HTML}{34D399}
 \begin{tikzpicture}[remember picture,overlay]
-  \fill[tmNavy] (current page.south west) rectangle (current page.north east);
-  \begin{scope}[shift={([xshift=-3.2cm,yshift=7.2cm]current page.south east)},rotate=-15]
-    \tmespiral{tmOro,line width=1.2pt}{1260}
+  % Fondo degradado verde esmeralda profundo
+  \shade[top color=tmBosqueOscuro,bottom color=tmBosqueMedio]
+    (current page.south west) rectangle (current page.north east);
+
+  % Cuadricula matematica sutil
+  \draw[tmMenta,opacity=0.07,line width=0.4pt,step=1.4cm]
+    (current page.south west) grid (current page.north east);
+
+  % Lineas geometricas y ondas matematicas de fondo
+  \draw[tmMenta,opacity=0.14,line width=1.1pt]
+    ([yshift=-1.8cm]current page.west) .. controls ([xshift=5cm,yshift=2.2cm]current page.west)
+    and ([xshift=-5cm,yshift=-5.2cm]current page.east) .. ([yshift=-1.2cm]current page.east);
+  \draw[tmOro,opacity=0.18,line width=0.9pt]
+    ([yshift=-3.2cm]current page.west) .. controls ([xshift=6cm,yshift=0.6cm]current page.west)
+    and ([xshift=-4cm,yshift=-6.4cm]current page.east) .. ([yshift=-2.6cm]current page.east);
+
+  % Espirales aureas decorativas
+  \begin{scope}[shift={([xshift=-3.0cm,yshift=7.0cm]current page.south east)},rotate=-15]
+    \tmespiral{tmOro,line width=1.1pt,opacity=0.45}{1260}
   \end{scope}
-  \begin{scope}[shift={([xshift=3.5cm,yshift=-6cm]current page.north west)},rotate=165]
-    \tmespiral{tmOro,line width=0.8pt,opacity=0.5}{900}
+  \begin{scope}[shift={([xshift=3.4cm,yshift=-5.8cm]current page.north west)},rotate=165]
+    \tmespiral{tmMenta,line width=0.8pt,opacity=0.28}{900}
   \end{scope}
-  \foreach \r/\o in {1.0/0.5,1.7/0.35,2.4/0.2}{
-    \draw[tmOro,opacity=\o,line width=0.8pt] ([xshift=2.2cm,yshift=-2.2cm]current page.north west) circle (\r);}
-  \node[anchor=north,text=tmOro,font=\sffamily\bfseries\large,align=center] at ([yshift=-4.2cm]current page.north) {EDICI\'ON UNIVERSITARIA};
-  \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{40}{46}\selectfont,align=center,text width=0.8\paperwidth]
-       at ([yshift=3.3cm]current page.center) {Matem\'aticas para};
-  \draw[tmOro,line width=1.4pt] ([xshift=-5.2cm,yshift=1.3cm]current page.center) -- ([xshift=5.2cm,yshift=1.3cm]current page.center);
-  \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{40}{46}\selectfont,align=center,text width=0.85\paperwidth]
-       at ([yshift=-0.7cm]current page.center) {Ingenier\'ia de\\Sistemas};
-  \node[anchor=center] at ([yshift=-4.6cm]current page.center) {\tilcayo[4.6cm]{portada}};
-  \node[anchor=south,text=tmCrema,font=\sffamily\large,align=center] at ([yshift=3.6cm]current page.south)
+
+  % Circulos concentricos en esquina superior izquierda
+  \foreach \r/\o in {1.1/0.45,1.8/0.3,2.5/0.16}{
+    \draw[tmOro,opacity=\o,line width=0.8pt]
+      ([xshift=2.3cm,yshift=-2.3cm]current page.north west) circle (\r);
+  }
+
+  % Marco doble elegante en verde menta y oro
+  \draw[tmOro,opacity=0.75,line width=1.2pt]
+    ([xshift=1.0cm,yshift=1.0cm]current page.south west)
+    rectangle ([xshift=-1.0cm,yshift=-1.0cm]current page.north east);
+  \draw[tmMenta,opacity=0.30,line width=0.6pt]
+    ([xshift=1.25cm,yshift=1.25cm]current page.south west)
+    rectangle ([xshift=-1.25cm,yshift=-1.25cm]current page.north east);
+
+  % Etiqueta superior
+  \node[anchor=north,draw=tmOro,fill=tmBosqueOscuro,rounded corners=6pt,inner xsep=14pt,inner ysep=6pt,
+        text=tmOro,font=\sffamily\bfseries\normalsize,align=center]
+       at ([yshift=-2.6cm]current page.north) {EDICI\'ON UNIVERSITARIA \;\textbullet\; TORTUMATH};
+
+  % Titulo principal
+  \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.82\paperwidth]
+       at ([yshift=5.2cm]current page.center) {Matem\'aticas para};
+  \node[anchor=center,text=tmMenta,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.85\paperwidth]
+       at ([yshift=3.4cm]current page.center) {Ingenier\'ia de Sistemas};
+
+  % Linea divisoria dorada
+  \draw[tmOro,line width=1.5pt]
+    ([xshift=-5.4cm,yshift=1.8cm]current page.center) -- ([xshift=5.4cm,yshift=1.8cm]current page.center);
+
+  % Slogan de TortuMath
+  \node[anchor=center,text=tmOro,font=\sffamily\itshape\large,align=center,text width=0.78\paperwidth]
+       at ([yshift=0.95cm]current page.center)
+       {<<Paso firme, l\'ogica clara: domina la matem\'atica desde los cimientos.>>};
+
+  % Logo principal de TortuMath (PNG sin fondo)
+  \node[anchor=center] at ([yshift=-3.6cm]current page.center)
+       {\includegraphics[width=6.4cm,height=6.4cm,keepaspectratio]{imagenes/TortuLogo.png}};
+
+  % Pie de portada
+  \node[anchor=south,text=tmCrema,font=\sffamily\bfseries\normalsize,align=center]
+       at ([yshift=3.5cm]current page.south)
        {Gisselle Severich \;\textbullet\; Luzmila Pati \;\textbullet\; Jery Loza \;\textbullet\; Isacc Mealla};
-  \node[anchor=south,text=tmOro,font=\sffamily\small\bfseries,align=center] at ([yshift=2.4cm]current page.south)
+  \node[anchor=south,text=tmOro,font=\sffamily\small\bfseries,align=center]
+       at ([yshift=2.4cm]current page.south)
        {NIVEL UNIVERSITARIO \;\textbullet\; PRIMERA EDICI\'ON 2026};
-  \node[anchor=south,text=tmCrema,opacity=0.7,font=\sffamily\footnotesize,align=center] at ([yshift=1.4cm]current page.south)
-       {Teor\'ia, problemas resueltos y actividades con c\'odigo QR};
+  \node[anchor=south,text=tmCrema,opacity=0.80,font=\sffamily\footnotesize,align=center]
+       at ([yshift=1.5cm]current page.south)
+       {Teor\'ia, talleres aplicados y laboratorios interactivos con c\'odigo QR};
 \end{tikzpicture}
 \end{titlepage}

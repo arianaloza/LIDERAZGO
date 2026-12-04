@@ -1,4 +1,5 @@
 \tmcapitulo{tmMorado}{Contar, ordenar, repetir y conectar: las matem\'aticas de lo que se puede enumerar.}{x}
+\input{capitulos/ampliacion2}
 \chapter{Matem\'atica discreta}
 \label{cap:discreta}
 
@@ -108,6 +109,7 @@ El conteo dimensiona el espacio de b\'usqueda de una clave, pero \textbf{no} mid
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerConteo
 \section{Permutaciones y combinaciones}
 \label{sec:2-2}
 \tmgancho{\textquestiondown De cu\'antas formas se pueden ordenar tres tareas de un servidor? \textquestiondown Y cu\'antos grupos de revisi\'on puedes armar?}
@@ -188,6 +190,7 @@ De 5 m\'odulos se eligen 3 para una revisi\'on conjunta; solo importa cu\'ales:
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerCombinatoria
 \section{Sucesiones y recurrencias}
 \label{sec:2-3}
 \tmgancho{\textquestiondown C\'omo sabe un ingeniero cu\'anto tardar\'a un algoritmo sin ejecutarlo para todos los tama\~nos?}
@@ -241,7 +244,10 @@ Un algoritmo parte el problema en 2 mitades y combina en tiempo proporcional a $
 Este patr\'on es el de \textbf{MergeSort}. En una estructura jer\'arquica, como un \'arbol binario completo, el nivel $k$ (con la ra\'iz en el nivel 0) tiene como m\'aximo $N_k=2^k$ nodos: el nivel 5 puede tener 32. En hardware, los contadores y las secuencias de estados son sucesiones discretas.
 \end{tmsistemas}
 
-\begin{tmtip}Para comparar dos algoritmos no los ejecutes: resuelve su recurrencia. $T(n)=2T(n/2)+n$ da $n\log n$; $T(n)=T(n-1)+n$ da $n^2/2$.\end{tmtip}
+\begin{tmtip}Resolver recurrencias permite comparar el crecimiento de algoritmos; medirlos
+complementa ese an\'alisis. Con $T(1)=1$, $T(n)=2T(n/2)+n$ es
+$\Theta(n\log n)$ para potencias de dos, mientras que $T(n)=T(n-1)+n$
+da exactamente $n(n+1)/2=\Theta(n^2)$.\end{tmtip}
 
 \begin{tmejercicios}[Ejercicios 2.3 \hfill {\small\mdseries respuestas en p\'ag. \pageref{resp:2-3}}]
 \label{ej:2-3}
@@ -268,6 +274,7 @@ Este patr\'on es el de \textbf{MergeSort}. En una estructura jer\'arquica, como 
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerRecurrencias
 \section{N\'umeros primos y divisibilidad}
 \label{sec:2-4}
 \tmgancho{\textquestiondown Por qu\'e multiplicar dos n\'umeros primos es f\'acil, pero separarlos de nuevo es tan dif\'icil que protege tus mensajes?}
@@ -370,6 +377,9 @@ En \textbf{RSA} se eligen dos primos distintos $p$ y $q$ y se calcula $n=pq$. Co
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerDivisibilidad
+\tmvideo{2}{Practica conteo, recurrencias y Euclides. Contin\'ua luego
+con contadores circulares y rutas en grafos.}
 \section{Aritm\'etica modular}
 \label{sec:2-5}
 \tmgancho{\textquestiondown Qu\'e hora ser\'a dentro de 30 horas? Tu reloj ya sabe aritm\'etica modular.}
@@ -432,7 +442,9 @@ print(pow(13, 27, 55))         # 7   (descifrado)
 print(pow(3, -1, 7))           # 5   (inverso modular)
 \end{tmcodigo}
 
-\begin{tmcuidado}En Python \texttt{\%} con negativos da resultado no negativo: \texttt{-1 \% 5} es 4, justo lo que pide la matem\'atica. En otros lenguajes puede dar $-1$.\end{tmcuidado}
+\begin{tmcuidado}En Python, con \textbf{m\'odulo positivo}, el residuo es no negativo:
+\texttt{-1 \% 5} es 4. Si el divisor es negativo, esa afirmaci\'on ya no vale.
+Otros lenguajes pueden devolver $-1$ para el primer ejemplo.\end{tmcuidado}
 
 \begin{tmejercicios}[Ejercicios 2.5 \hfill {\small\mdseries respuestas en p\'ag. \pageref{resp:2-5}}]
 \label{ej:2-5}
@@ -459,6 +471,7 @@ print(pow(3, -1, 7))           # 5   (inverso modular)
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerModular
 \section{Introducci\'on a grafos}
 \label{sec:2-6}
 \tmgancho{\textquestiondown C\'omo sabe tu ruta de Internet cu\'al es el camino m\'as corto hasta un servidor?}
@@ -565,6 +578,7 @@ Costo $A\to D$: $8$ (camino $A\to E\to D$).
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerGrafos
 \section{Aplicaciones integradoras}
 \label{sec:2-7}
 \tmgancho{\textquestiondown C\'omo se combinan conteo, recurrencias, teor\'ia de n\'umeros y grafos para resolver un problema completo?}
@@ -638,6 +652,7 @@ Un modelo matem\'atico sencillo detecta puntos cr\'iticos y fundamenta decisione
 
 % =====================================================================
 \clearpage
+\tmTallerIntegracion
 \section{Actividades de cierre del cap\'itulo}
 \label{sec:2-8}
 
@@ -672,7 +687,7 @@ Grafos & $\sum\deg(v)=2|E|$\\ \hline
 \end{tmlista}
 
 \begin{tmsistemas}
-\textbf{Bibliograf\'ia inicial:} ``Matem'aticas para Ciencias de Computaci'on'' (Lehman, Leighton y Meyer, MIT OpenCourseWare); ``Matem'aticas Discretas: una introducci'on abierta'' (Levin); recursos criptogr\'aficos del NIST.
+\textbf{Bibliograf\'ia inicial:} ``Matem\'aticas para Ciencias de Computaci\'on'' (Lehman, Leighton y Meyer, MIT OpenCourseWare); ``Matem\'aticas Discretas: una introducci\'on abierta'' (Levin); recursos criptogr\'aficos del NIST.
 \end{tmsistemas}
 
 \tmreto{2}{Cierre del cap\'itulo: completa las tres misiones del laboratorio (espacio de pruebas, contador modular y enlace cr\'itico) y acredita tus TortuPuntos.}
@@ -690,3 +705,4 @@ Grafos & $\sum\deg(v)=2|E|$\\ \hline
 \tmpreg{En $E=\{AB, AC, BC, CD\}$, el grado de $C$ es}{1}{2}{3}{4}
 \tmpreg{Dijkstra exige que los pesos sean}{negativos}{no negativos}{todos iguales}{enteros}
 \end{tmquiz}
+\tmCierreDos

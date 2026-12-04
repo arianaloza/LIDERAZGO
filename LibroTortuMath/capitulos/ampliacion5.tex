@@ -1,0 +1,174 @@
+\newcommand{\tmTallerProbabilidad}{%
+\tmtaller{5.1}{Interpretar una alerta}
+{Una alerta bastante sensible puede tener un valor predictivo bajo cuando
+el evento es poco frecuente. Bayes combina sensibilidad, falsas alarmas
+y frecuencia inicial; ninguna de esas cifras basta por separado.}
+{El 2\% de las sesiones presenta un fallo ($F$). Un detector activa
+alerta ($A$) en el 90\% de las sesiones con fallo y en el 5\% de las
+sesiones sin fallo. Calcula $P(F\mid A)$.}
+{\item Datos: $P(F)=0{,}02$, $P(A\mid F)=0{,}9$,
+$P(A\mid F^c)=0{,}05$.
+\item Probabilidad conjunta de fallo y alerta: $0{,}02(0{,}9)=0{,}018$.
+\item Por probabilidad total, $P(A)=0{,}018+0{,}98(0{,}05)=0{,}067$.
+\item Bayes: $P(F\mid A)=0{,}018/0{,}067=18/67\approx0{,}2687$.
+\item En 10\,000 sesiones esperadas hay 180 alertas con fallo
+y 490 sin fallo: $180/(180+490)$ comprueba el 26,87\%.
+Una alerta no equivale a fallo confirmado.}
+{\begin{tmdef}{Sensibilidad y valor predictivo}
+$P(A\mid F)$ mide sensibilidad. $P(F\mid A)$ mide qu\'e proporci\'on
+de las alertas corresponde a fallos. Son condicionales diferentes.
+\end{tmdef}
+La frecuencia inicial debe corresponder a la poblaci\'on evaluada.
+Si el detector se aplica solo a sesiones de alto riesgo, la tasa del 2\%
+podr\'ia no ser apropiada. Una muestra sesgada cambia la interpretaci\'on.
+
+Reducir falsas alarmas suele requerir ajustar un umbral, y puede reducir
+la sensibilidad. Esa decisi\'on necesita costos de ambos errores.
+No descartes alertas solo porque muchas sean falsas: identifica las
+consecuencias de ignorar un fallo real y de investigar una sesi\'on sana.}
+{\item Repite Bayes si la frecuencia de fallo sube al 10\%, conservando
+las tasas condicionales.
+\item Construye una tabla de frecuencias esperadas para 10\,000 sesiones,
+incluyendo fallos que no activan alerta.
+\item Prop\'on un criterio de revisi\'on de alertas con dos niveles.
+Explica qu\'e datos necesitar\'ias para evaluar sus costos.}}
+
+\newcommand{\tmTallerAleatorias}{%
+\tmtaller{5.2}{Presupuesto variable de consultas}
+{La esperanza se suma sin exigir independencia, pero las varianzas no.
+Para dos variables, la varianza de la suma incluye dos veces su covarianza.
+Los costos correlacionados pueden producir un riesgo mayor del previsto.}
+{Una consulta cuesta $X=0$ Bs con probabilidad $0{,}6$, $X=2$ con
+$0{,}3$ y $X=10$ con $0{,}1$. Calcula esperanza y varianza, y el costo
+esperado y desviaci\'on de 100 consultas independientes de igual distribuci\'on.}
+{\item Verifica probabilidades: $0{,}6+0{,}3+0{,}1=1$.
+\item $E[X]=0+2(0{,}3)+10(0{,}1)=1{,}6$ Bs.
+\item $E[X^2]=4(0{,}3)+100(0{,}1)=11{,}2$ Bs$^2$.
+\item $\operatorname{Var}(X)=11{,}2-1{,}6^2=8{,}64$ Bs$^2$.
+\item Para $S=\sum_{i=1}^{100}X_i$, $E[S]=160$ Bs y,
+por independencia, $\operatorname{Var}(S)=864$ Bs$^2$;
+$\sigma_S=\sqrt{864}\approx29{,}39$ Bs.}
+{\begin{tmdef}{Costo medio y costo garantizado}
+La esperanza de 160 Bs no garantiza que ese sea el costo observado.
+Un presupuesto necesita tambi\'en describir variabilidad o l\'imites.
+\end{tmdef}
+Si todas las consultas de un d\'ia reciben la misma tarifa aleatoria $X$,
+entonces $S=100X$: su varianza es $100^2(8{,}64)=86\,400$,
+mucho mayor que 864. El promedio esperado sigue siendo 160 Bs.
+La dependencia afecta el riesgo aunque no cambie la esperanza.
+
+El peor costo permitido por este modelo es 1\,000 Bs.
+Eso no indica que vaya a ocurrir, pero es una cota de soporte.
+Para hablar de probabilidad de exceder un presupuesto, hace falta
+la distribuci\'on de $S$ o una cota probabil\'istica justificada.}
+{\item Compara costo esperado y m\'aximo para 20 consultas.
+\item Calcula esperanza y varianza del costo medio $S/100$ bajo
+independencia. Interpreta sus unidades.
+\item Dise\~na un escenario donde las tarifas est\'en correlacionadas
+y explica por qu\'e no sumar\'ias las varianzas directamente.}}
+
+\newcommand{\tmTallerDistribuciones}{%
+\tmtaller{5.3}{Llegadas y saturaci\'on}
+{En un proceso de Poisson homog\'eneo, la media de llegadas escala con
+la duraci\'on del intervalo. Si la tasa es dos por minuto, la media
+en medio minuto es uno, no dos.}
+{Las solicitudes siguen un proceso de Poisson de tasa 2 por minuto.
+La capacidad de una ventana de un minuto es tres solicitudes.
+Calcula la probabilidad de superar esa capacidad y la probabilidad
+de no recibir solicitudes en treinta segundos.}
+{\item En un minuto, $X\sim\operatorname{Poisson}(2)$.
+\item $P(X>3)=1-\sum_{k=0}^{3}e^{-2}2^k/k!$.
+\item La suma interna es $1+2+2+4/3=19/3$:
+$P(X>3)=1-(19/3)e^{-2}\approx0{,}1429$.
+\item En treinta segundos la media es $\lambda=2(0{,}5)=1$;
+$P(Y=0)=e^{-1}\approx0{,}3679$.
+\item ``Superar tres'' significa cuatro o m\'as, no tres o m\'as.
+Las probabilidades calculadas est\'an entre cero y uno.}
+{\begin{tmdef}{Hip\'otesis del proceso}
+El modelo homog\'eneo supone tasa constante e incrementos independientes.
+R\'afagas o ciclos diarios pueden hacerlo inadecuado.
+\end{tmdef}
+La capacidad por ventana es un modelo simplificado. Si las solicitudes
+se procesan continuamente y pueden esperar en cola, la saturaci\'on depende
+tambi\'en de sus tiempos de servicio y del estado inicial de la cola.
+No confundir ``m\'as de tres llegadas'' con ``tres solicitudes perdidas''.
+
+Una binomial sirve cuando hay un n\'umero fijo de intentos; una Poisson
+permite cualquier conteo no negativo en un intervalo. Una normal es continua
+y puede asignar probabilidad a latencias negativas: puede aproximar algunas
+mediciones, pero debe revisarse su ajuste y su dominio.}
+{\item Calcula $P(X=3)$ y distingue $P(X\ge3)$ de $P(X>3)$.
+\item Repite el c\'alculo de cero llegadas para dos minutos.
+\item Prop\'on qu\'e gr\'afico y qu\'e registros usar\'ias para evaluar
+si la tasa permanece constante durante el d\'ia.}}
+
+\newcommand{\tmTallerDescriptiva}{%
+\tmtaller{5.4}{Un promedio que oculta un pico}
+{El promedio usa todos los valores y puede desplazarse mucho por un solo
+pico. La mediana conserva su interpretaci\'on de centro ordenado,
+por eso ambas describen aspectos complementarios de la latencia.}
+{Se miden latencias de $20,22,22,24,26,28,30,100$ ms.
+Calcula media, mediana, varianza muestral e IQR, usando medianas de
+las mitades para los cuartiles. Identifica posibles at\'ipicos.}
+{\item La suma es 272 y $n=8$: $\bar x=34$ ms.
+\item Mediana: $(24+26)/2=25$ ms.
+\item La suma de cuadrados de desviaciones es
+$196+144+144+100+64+36+16+4356=5056$.
+Por tanto $s^2=5056/7\approx722{,}29$ ms$^2$ y $s\approx26{,}88$ ms.
+\item $Q_1=(22+22)/2=22$, $Q_3=(28+30)/2=29$; IQR $=7$ ms.
+\item Cercas: $22-1{,}5(7)=11{,}5$ y $29+1{,}5(7)=39{,}5$.
+El 100 queda fuera. Marcarlo como at\'ipico no autoriza borrarlo.}
+{\begin{tmdef}{Dato at\'ipico y dato err\'oneo}
+Un valor extremo puede ser una medici\'on v\'alida de un problema real.
+La regla de cercas detecta observaciones que requieren investigaci\'on.
+\end{tmdef}
+Eliminar 100 reduce la media a $172/7\approx24{,}57$ ms,
+pero tambi\'en elimina evidencia de una demora importante.
+Antes de excluirlo, revisa reloj, unidad, fuente y condiciones de captura.
+Si es v\'alido, presenta el resumen con el pico y explica su causa.
+
+Con solo ocho observaciones, un percentil alto resulta muy sensible al
+m\'etodo de interpolaci\'on y al muestreo. No presentes un p99 como si
+estuviera estimado con alta precisi\'on. Indica tama\~no de muestra,
+ventana temporal y procedimiento usado.}
+{\item Construye un diagrama de caja con cuartiles de medianas de mitades.
+\item Cambia solo 100 por 1\,000. Compara media y mediana, y explica
+qu\'e propiedad de robustez observas.
+\item Prop\'on un informe con media, mediana, m\'aximo y n\'umero
+de mediciones; explica qu\'e alerta operativa apoyar\'ia cada medida.}}
+
+\newcommand{\tmTallerAnalisis}{%
+\tmtaller{5.5}{Predicci\'on y evaluaci\'on}
+{Una recta puede ajustarse bien a pocos datos y predecir mal fuera de su
+rango. Evaluar con datos no usados en el ajuste permite comprobar una
+predicci\'on sin confundir aprendizaje con generalizaci\'on.}
+{Un servicio registra cargas $x=1,2,3$ y tiempos $y=3,5,8$ ms.
+Ajusta una recta por m\'inimos cuadrados, calcula sus residuos y predice
+el tiempo para $x=4$.}
+{\item $\bar x=2$, $\bar y=16/3$.
+\item $S_{xx}=1+0+1=2$ y
+$S_{xy}=(-1)(-7/3)+(1)(8/3)=5$.
+\item Pendiente $b=5/2=2{,}5$ e intercepto
+$a=16/3-2{,}5(2)=1/3$.
+\item Predicciones: $17/6,16/3,47/6$; residuos $y-\hat y$:
+$1/6,-1/3,1/6$. Su suma es cero y la suma de cuadrados es $1/6$.
+\item Para $x=4$, $\hat y=1/3+10=31/3\approx10{,}33$ ms.
+Es extrapolaci\'on, pues 4 queda fuera de $[1,3]$.}
+{\begin{tmdef}{Residuo y error de predicci\'on}
+Un residuo compara datos de ajuste con sus predicciones.
+Un error de evaluaci\'on usa una observaci\'on reservada, no usada al entrenar.
+\end{tmdef}
+Si una nueva medici\'on en $x=4$ da 12 ms, el error de predicci\'on
+es $12-31/3=5/3$ ms. Este resultado no modifica retroactivamente el
+ajuste: primero se registra la evaluaci\'on y luego se decide si reentrenar.
+
+Una relaci\'on entre carga y tiempo puede curvarse cerca de la saturaci\'on.
+Inspeccionar residuos frente a $x$ permite buscar patrones no lineales.
+Tres datos son insuficientes para certificar un modelo operativo.
+Una predicci\'on puntual no proporciona por s\'i sola un intervalo de confianza
+ni una garant\'ia de latencia.}
+{\item Dibuja los puntos y la recta; marca la predicci\'on en $x=4$.
+\item Calcula el error cuadr\'atico medio de ajuste, dividiendo la suma
+de cuadrados por tres. No lo confundas con un estimador de varianza residual.
+\item Dise\~na un conjunto de entrenamiento y otro de evaluaci\'on
+para mediciones temporales, evitando usar informaci\'on del futuro.}}

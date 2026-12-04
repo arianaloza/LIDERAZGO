@@ -1,0 +1,139 @@
+\newcommand{\tmTallerEcuaciones}{%
+\tmtaller{3.1}{Planes de procesamiento}
+{Dos tarifas lineales pueden cruzarse en un punto de equilibrio.
+Ese punto indica igualdad de costos, no que un plan sea mejor para todos
+los consumos: la pendiente decide cu\'al crece m\'as r\'apido.}
+{El plan A cuesta $C_A(x)=120+3x$ Bs al mes; el B, $C_B(x)=60+5x$.
+$x\ge0$ representa miles de consultas. Encuentra el consumo de equilibrio
+y el plan m\'as econ\'omico para 20 y 50 miles de consultas.}
+{\item Iguala costos: $120+3x=60+5x$.
+\item Resta $60+3x$: $60=2x$, de modo que $x=30$.
+\item En equilibrio ambos cuestan $210$ Bs.
+\item Para $x=20$, A cuesta $180$ y B $160$ Bs: conviene B.
+Para $x=50$, A cuesta $270$ y B $310$ Bs: conviene A.
+\item $C_A-C_B=60-2x$: A es estrictamente m\'as barato cuando $x>30$.
+En $x=30$ no hay ahorro, sino empate.}
+{\begin{tmdef}{Interpretaci\'on dimensional}
+La pendiente de A es 3 Bs por mil consultas; $x=30$ corresponde a
+30\,000 consultas, no a treinta consultas.
+\end{tmdef}
+La comparaci\'on supone prestaciones iguales y ausencia de impuestos,
+cuotas por exceso o l\'imites de capacidad. Antes de seleccionar un servicio
+hay que confirmar que ambos puedan manejar el consumo estimado.
+
+Una ecuaci\'on de equilibrio resuelve una igualdad; elegir un plan requiere
+una desigualdad y un dominio. Si el consumo solo admite bloques completos,
+los valores permitidos son enteros. Para consumos fraccionarios facturados
+por redondeo, la tarifa dejar\'ia de ser exactamente lineal.}
+{\item Grafica ambos costos para $0\le x\le60$ y marca el punto de cruce.
+\item Cambia el cargo fijo de A a 150 Bs y vuelve a calcular el umbral.
+\item Dise\~na un tercer plan por tramos. Compara sus costos con A y B
+en tres consumos y explica por qu\'e ya no basta una sola ecuaci\'on.}}
+
+\newcommand{\tmTallerSistemas}{%
+\tmtaller{3.2}{Asignaci\'on de recursos}
+{Una soluci\'on algebraica \'unica no necesariamente es un despliegue
+admisible: las cantidades de instancias suelen requerir enteros no negativos.
+Resolver el sistema y validar el dominio son pasos diferentes.}
+{Un centro dispone de 14 unidades de CPU y 16 de RAM. Una instancia web
+usa $(2,1)$ y una de base de datos $(1,3)$, respectivamente. Encuentra
+las cantidades que consumen exactamente ambos recursos.}
+{\item Define $x$ como instancias web y $y$ como instancias de base de datos.
+El sistema es $2x+y=14$, $x+3y=16$.
+\item De la primera, $y=14-2x$.
+\item Sustituye: $x+3(14-2x)=16$, as\'i $-5x=-26$ y $x=26/5=5{,}2$.
+\item $y=14-2(5{,}2)=3{,}6$. Comprueba: $10{,}4+3{,}6=14$ y
+$5{,}2+10{,}8=16$.
+\item Hay soluci\'on real \'unica, pero no entera. Si las instancias
+son indivisibles, no existe despliegue que use exactamente ambos recursos.}
+{\begin{tmdef}{Igualdad frente a capacidad}
+Usar como m\'aximo los recursos produce desigualdades:
+$2x+y\le14$ y $x+3y\le16$, con $x,y$ enteros no negativos.
+\end{tmdef}
+Por ejemplo, $(x,y)=(5,3)$ consume 13 de CPU y 14 de RAM:
+es factible, pero deja recursos libres. $(4,4)$ consume 12 y 16:
+tambi\'en es factible. Elegir entre ambos exige una funci\'on objetivo,
+como capacidad total o costo, que no se deduce de las restricciones.
+
+No redondees cada componente de la soluci\'on real sin comprobar.
+El redondeo hacia arriba puede exceder capacidades. El sistema lineal
+es una herramienta de modelado; cuando hay integridad y desigualdades,
+el problema pasa a optimizaci\'on entera.}
+{\item Enumera todos los pares factibles con $y=0,1,2,3,4,5$,
+calculando el mayor $x$ permitido en cada caso.
+\item Si cada web procesa 100 y cada base 40 unidades de trabajo,
+compara la capacidad de $(5,3)$ y $(4,4)$.
+\item Modifica un recurso total para obtener una soluci\'on entera exacta.
+Verifica el nuevo sistema y explica el cambio.}}
+
+\newcommand{\tmTallerMatrices}{%
+\tmtaller{3.3}{Transformaci\'on de coordenadas}
+{El orden de las transformaciones gr\'aficas importa:
+escalar y despu\'es rotar no siempre produce el mismo punto que rotar
+y despu\'es escalar. El producto matricial expresa esa composici\'on.}
+{Un p\'ixel est\'a en $p=(2,1)^T$. Se escala horizontalmente con
+$S=\begin{bmatrix}2&0\\0&1\end{bmatrix}$ y se rota 90 grados en sentido
+antihorario con $R=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$.
+Calcula $RSp$ y $SRp$.}
+{\item Primero escala: $Sp=(4,1)^T$.
+\item Luego rota: $RSp=(-1,4)^T$.
+\item En el otro orden, $Rp=(-1,2)^T$ y $SRp=(-2,2)^T$.
+\item Los productos son $RS=\begin{bmatrix}0&-1\\2&0\end{bmatrix}$ y
+$SR=\begin{bmatrix}0&-2\\1&0\end{bmatrix}$.
+\item Como $(-1,4)\neq(-2,2)$, ambas composiciones son distintas.
+La matriz m\'as a la derecha act\'ua primero sobre el vector columna.}
+{\begin{tmdef}{Convenci\'on de coordenadas}
+Usamos ejes cartesianos y vectores columna. En muchas pantallas el eje
+vertical crece hacia abajo; una rotaci\'on visual puede tener otra apariencia.
+\end{tmdef}
+La matriz $R$ conserva longitudes: $R^TR=I$. La escala $S$ no conserva
+distancias en todas las direcciones. Para nuestro punto, $p$ tiene longitud
+$\sqrt5$, mientras que $Sp$ tiene longitud $\sqrt{17}$.
+
+Una traslaci\'on no se representa como producto de una matriz $2\times2$
+por el punto, porque toda transformaci\'on lineal manda el origen al origen.
+Puede expresarse como $Ap+t$ o mediante coordenadas homog\'eneas
+$(x,y,1)^T$ y matrices $3\times3$.}
+{\item Aplica ambas composiciones a los cuatro v\'ertices de un cuadrado.
+Dibuja las figuras resultantes.
+\item Reemplaza $S$ por $2I$ y verifica si ahora conmuta con $R$.
+Explica por qu\'e la escala uniforme cambia el resultado.
+\item Dise\~na una transformaci\'on $Rp+t$ con $t=(3,-1)^T$.
+Calcula la imagen del origen y de $p$.}}
+
+\newcommand{\tmTallerDeterminantes}{%
+\tmtaller{3.4}{\'Area y reversibilidad}
+{El valor absoluto del determinante mide el factor de cambio de \'area
+de una transformaci\'on lineal del plano. Su signo indica si conserva
+o invierte la orientaci\'on; no describe por s\'i solo toda la forma final.}
+{Una interfaz transforma figuras con
+$A=\begin{bmatrix}2&1\\0&3\end{bmatrix}$.
+El tri\'angulo original tiene v\'ertices $(0,0),(2,0),(0,1)$.
+Calcula las nuevas coordenadas, el \'area y si la transformaci\'on es reversible.}
+{\item $\det A=2(3)-1(0)=6$.
+\item Los v\'ertices se convierten en $(0,0),(4,0),(1,3)$.
+\item El \'area original es $\frac12(2)(1)=1$ unidad cuadrada.
+\item El \'area nueva es $|\det A|\cdot1=6$.
+Por coordenadas: $\frac12|4(3)-0(1)|=6$, lo que comprueba el resultado.
+\item Como el determinante no es cero, hay inversa:
+$A^{-1}=\begin{bmatrix}1/2&-1/6\\0&1/3\end{bmatrix}$.
+Aplicada a $(1,3)^T$, recupera $(0,1)^T$.}
+{\begin{tmdef}{Determinante negativo}
+Indica inversi\'on de orientaci\'on. Puede combinarse con escalado y
+cizallamiento; no significa necesariamente una reflexi\'on pura.
+\end{tmdef}
+En $\mathbb R^3$, el valor absoluto del determinante escala vol\'umenes.
+En aritm\'etica modular, la condici\'on de inversa cambia: no basta que
+el determinante sea no nulo como entero; debe ser invertible en el m\'odulo.
+
+Para c\'alculo num\'erico, un determinante peque\~no no es una medida
+universal de inestabilidad: depende de la escala de la matriz.
+La sensibilidad de la soluci\'on se estudia mediante el condicionamiento.
+No decidas que una matriz es num\'ericamente segura solo porque su
+determinante calculado es distinto de cero.}
+{\item Cambia el 3 por $-3$ en $A$. Recalcula los v\'ertices, el \'area
+y la orientaci\'on.
+\item Prueba la matriz $\begin{bmatrix}2&1\\4&2\end{bmatrix}$.
+Explica geom\'etricamente qu\'e informaci\'on se pierde.
+\item Comprueba si el determinante 6 permitir\'ia invertir una clave
+m\'odulo 26. Justifica con el MCD, no con el valor real del determinante.}}

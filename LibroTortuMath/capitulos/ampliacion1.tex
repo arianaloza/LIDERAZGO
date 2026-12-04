@@ -1,0 +1,166 @@
+\newcommand{\tmTallerConjuntos}{%
+\tmtaller{1.1}{Usuarios sin duplicados}
+{La uni\'on de conjuntos explica el comportamiento de \texttt{UNION} en SQL:
+elimina filas duplicadas. \texttt{UNION ALL}, en cambio, conserva las repeticiones.
+Elegir una u otra operaci\'on cambia tanto el resultado como el trabajo del motor.}
+{Una plataforma tiene 300 usuarios registrados. Durante una semana, 180 usan
+la web, 140 la aplicaci\'on m\'ovil y 80 ambas. Calcula los usuarios activos,
+los exclusivos de cada canal y los que no usan ninguno.}
+{\item Define $W$ y $M$ sobre el universo $U$ de 300 usuarios.
+\item Aplica inclusi\'on--exclusi\'on: $|W\cup M|=180+140-80=240$.
+\item Solo web: $|W\setminus M|=180-80=100$. Solo m\'ovil: $140-80=60$.
+\item Inactivos: $|U\setminus(W\cup M)|=300-240=60$.
+\item Comprueba las regiones disjuntas: $100+80+60+60=300$.
+La actividad semanal es $240/300=80\%$.}
+{\begin{tmdef}{Identidad de usuario}
+Para contar personas se necesita una clave estable. Dos filas con distintos
+correos pueden corresponder a una misma persona; dos sesiones no son dos usuarios.
+\end{tmdef}
+El modelo supone que cada registro tiene un identificador \'unico y que ambos
+canales usan el mismo. Si los registros se capturan en semanas distintas, la
+intersecci\'on ya no describe necesariamente la actividad simult\'anea.
+
+Una tabla de cuatro regiones evita confundir ``solo web'' con ``usa web''.
+La primera excluye a los 80 usuarios comunes; la segunda los incluye.
+En un informe indica siempre el universo y el periodo: un porcentaje sin
+denominador puede inducir una decisi\'on equivocada.}
+{\item Dise\~na un registro de seis usuarios con accesos web y m\'ovil.
+Calcula las cuatro regiones a mano y con operaciones de conjuntos.
+\item Agrega un acceso repetido del mismo usuario. Explica por qu\'e la
+cardinalidad no cambia y qu\'e ocurrir\'ia al contar filas.
+\item Prop\'on una m\'etrica de retenci\'on entre dos semanas, usando
+intersecci\'on y diferencia. Define el denominador de su porcentaje.}}
+
+\newcommand{\tmTallerLogica}{%
+\tmtaller{1.2}{Regla verificable de acceso}
+{Una regla con tres variables booleanas tiene $2^3=8$ casos posibles.
+Una tabla de verdad permite probarlos todos; probar solo los casos donde
+se concede acceso puede dejar ocultos errores en las condiciones de bloqueo.}
+{Un sistema permite entrar cuando el token es v\'alido ($T$), la cuenta
+est\'a activa ($A$) y no hay mantenimiento ($M$). Expresa el acceso y el
+bloqueo, y eval\'ua tres solicitudes: $(V,V,F)$, $(V,F,F)$ y $(V,V,V)$.}
+{\item Acceso: $P=T\wedge A\wedge\neg M$.
+\item Bloqueo: $\neg P=\neg(T\wedge A\wedge\neg M)$.
+\item Por De Morgan: $\neg P=\neg T\vee\neg A\vee M$.
+\item En $(V,V,F)$, $P=V$; en $(V,F,F)$ y $(V,V,V)$, $P=F$.
+\item Comprueba que en cada caso bloqueo y acceso son complementarios:
+no pueden ser verdaderos a la vez ni falsos a la vez.}
+{\begin{tmdef}{Condici\'on necesaria y suficiente}
+En esta pol\'itica, cada requisito es necesario, pero ninguno es suficiente
+por separado. Los tres juntos s\'i son suficientes.
+\end{tmdef}
+La especificaci\'on debe distinguir ``se permite si'' de ``se permite si y
+solo si''. Usamos la segunda interpretaci\'on: la f\'ormula define
+exactamente todos los casos aceptados. Un token v\'alido no sustituye el estado
+activo de la cuenta.
+
+En pruebas automatizadas, registra entrada y salida esperada antes de
+implementar. Una modificaci\'on que reemplace una conjunci\'on por una
+disyunci\'on aceptar\'ia solicitudes prohibidas. Las ocho filas constituyen
+una especificaci\'on peque\~na y exhaustiva del comportamiento booleano.}
+{\item Completa las ocho filas de $T,A,M,P,\neg P$ y marca los casos aceptados.
+\item Incorpora la variable $R$ (rol autorizado). Formula la nueva pol\'itica
+y explica cu\'antos casos tiene ahora su tabla.
+\item Traduce ambas expresiones a pseudoc\'odigo y verifica su equivalencia
+con dos casos l\'imite: mantenimiento activo y cuenta inactiva.}}
+
+\newcommand{\tmTallerRelaciones}{%
+\tmtaller{1.3}{Dependencias de despliegue}
+{El cierre transitivo detecta dependencias indirectas. Si un servicio necesita
+otro que, a su vez, necesita una base de datos, el primero tambi\'en depende
+indirectamente de esa base, aunque esa pareja no figure en el registro inicial.}
+{Sobre $S=\{1,2,3,4\}$, la relaci\'on de dependencia directa es
+$R=\{(1,2),(2,3),(3,4)\}$. Halla su cierre transitivo y explica qu\'e
+dependencias adicionales debe considerar un planificador.}
+{\item Dibuja la cadena dirigida $1\to2\to3\to4$.
+\item Los recorridos de longitud dos agregan $(1,3)$ y $(2,4)$.
+\item El recorrido de longitud tres agrega $(1,4)$.
+\item El cierre es $R^+=R\cup\{(1,3),(2,4),(1,4)\}$, con seis parejas.
+\item Comprueba transitividad: toda concatenaci\'on de dependencias est\'a
+incluida. No agregamos $(i,i)$: no hay ciclos ni pedimos reflexividad.}
+{\begin{tmdef}{Dos cierres diferentes}
+$R^+$ contiene recorridos de longitud positiva. $R^*=I\cup R^+$ permite
+adem\'as el recorrido de longitud cero y es reflexivo y transitivo.
+\end{tmdef}
+Si $(i,j)$ significa ``$i$ requiere a $j$'', la flecha se interpreta como
+dependencia, no necesariamente como orden de ejecuci\'on. En nuestro caso
+se instala primero 4, luego 3, luego 2 y finalmente 1.
+
+Agregar $(4,1)$ producir\'ia un ciclo: cada servicio alcanzar\'ia a todos,
+incluido \'el mismo. Un planificador debe distinguir ese caso de una cadena
+v\'alida. Para un grafo ac\'iclico, el orden topol\'ogico de las precedencias
+permite construir una secuencia de despliegue.}
+{\item Escribe las matrices de $R$, $R^+$ y $R^*$ en el orden $1,2,3,4$.
+\item Agrega $(4,1)$, vuelve a calcular el cierre e identifica las parejas
+diagonales que aparecen por recorridos positivos.
+\item Dise\~na cinco tareas con dos dependencias que puedan ejecutarse en
+paralelo. Justifica un orden v\'alido y uno inv\'alido.}}
+
+\newcommand{\tmTallerFunciones}{%
+\tmtaller{1.4}{Capacidad y crecimiento de un algoritmo}
+{Duplicar la entrada no tiene el mismo efecto en todos los algoritmos.
+Un costo lineal se duplica aproximadamente; uno cuadr\'atico se cuadruplica.
+La notaci\'on asint\'otica describe esa tendencia, no los segundos exactos.}
+{Un algoritmo realiza $f(n)=4n^2+6n+10$ operaciones. Demuestra una cota
+$O(n^2)$ y calcula el incremento exacto al pasar de 100 a 200 registros.}
+{\item Para $n\ge1$, se cumple $n\le n^2$ y $1\le n^2$.
+\item Entonces $f(n)\le(4+6+10)n^2=20n^2$.
+\item La definici\'on se satisface con $c=20$ y $n_0=1$.
+\item $f(100)=40\,610$ y $f(200)=161\,210$ operaciones.
+\item La raz\'on es $161\,210/40\,610\approx3{,}97$.
+Se aproxima a cuatro, pero no es exactamente cuatro por los t\'erminos menores.}
+{\begin{tmdef}{Cota ajustada y medici\'on}
+Como $f(n)\ge4n^2$ para $n\ge1$, tambi\'en hay una cota inferior cuadr\'atica:
+$f(n)=\Theta(n^2)$.
+\end{tmdef}
+Una operaci\'on de acceso a disco y una suma no cuestan lo mismo.
+Para convertir operaciones en tiempo se necesita un modelo de costo y
+mediciones en un entorno definido. El hardware, la cach\'e y la distribuci\'on
+de la entrada pueden cambiar las constantes.
+
+Si dos algoritmos resuelven la misma tarea, compara primero su correcci\'on y
+despu\'es sus costos. Una implementaci\'on incorrecta no es una mejora aunque
+sea r\'apida. Para entradas peque\~nas, un algoritmo asint\'oticamente mejor
+puede tardar m\'as por su preparaci\'on inicial.}
+{\item Compara $f(n)$ con $g(n)=50n+200$ para $n=1,10,100$. Encuentra
+el menor entero positivo donde $g(n)<f(n)$.
+\item Dise\~na una tabla de mediciones que incluya tama\~no, tiempo,
+repeticiones y entorno. Explica por qu\'e repetir la medici\'on.
+\item Prop\'on un algoritmo con costo constante de preparaci\'on y otro sin
+ese costo. Describe cu\'ando convendr\'ia cada uno.}}
+
+\newcommand{\tmTallerMultivariables}{%
+\tmtaller{1.5}{Calibraci\'on de dos par\'ametros}
+{Las curvas de nivel de una p\'erdida cuadr\'atica muestran por qu\'e algunas
+direcciones son m\'as sensibles que otras. Un mismo desplazamiento en dos
+par\'ametros puede producir cambios diferentes en el error.}
+{Un modelo tiene p\'erdida $J(w,b)=(w-3)^2+2(b-1)^2$. Desde $(w,b)=(1,3)$,
+realiza un paso simult\'aneo de descenso con $\alpha=0{,}1$ y comprueba
+si disminuye la p\'erdida.}
+{\item Deriva: $\nabla J=(2(w-3),4(b-1))$.
+\item En $(1,3)$, el gradiente es $(-4,8)$ y $J=4+8=12$.
+\item Actualiza ambos valores con el gradiente del mismo punto:
+$(w_1,b_1)=(1,3)-0{,}1(-4,8)=(1{,}4;\,2{,}2)$.
+\item $J(w_1,b_1)=(-1{,}6)^2+2(1{,}2)^2=2{,}56+2{,}88=5{,}44$.
+\item La p\'erdida baj\'o $6{,}56$. El m\'inimo global est\'a en $(3,1)$,
+con $J=0$, pues ambos cuadrados son no negativos.}
+{\begin{tmdef}{Paso simult\'aneo}
+Todos los componentes nuevos se calculan a partir del mismo vector anterior.
+Usar un componente ya actualizado cambia el algoritmo.
+\end{tmdef}
+En este modelo, los errores cumplen
+$w_{k+1}-3=(1-2\alpha)(w_k-3)$ y
+$b_{k+1}-1=(1-4\alpha)(b_k-1)$.
+Para que ambos factores tengan valor absoluto menor que uno se necesita
+$0<\alpha<0{,}5$. Esta condici\'on pertenece a esta cuadr\'atica,
+no es una regla universal para cualquier red neuronal.
+
+Una tasa mayor no garantiza progreso mayor. Con $\alpha=0{,}6$,
+el error en $b$ se multiplica por $-1{,}4$ y aumenta su magnitud.
+Las curvas de nivel son elipses centradas en $(3,1)$.}
+{\item Calcula dos pasos adicionales con $\alpha=0{,}1$ y registra la
+p\'erdida despu\'es de cada uno.
+\item Repite el primer paso con $\alpha=0{,}6$. Compara los errores de
+cada par\'ametro, no solo su suma.
+\item Dibuja la curva $J=2$ y explica qu\'e eje permite mayor desplazamiento
+sin salir de ese nivel.}}

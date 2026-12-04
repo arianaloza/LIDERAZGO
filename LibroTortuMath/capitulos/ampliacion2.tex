@@ -1,0 +1,236 @@
+\newcommand{\tmTallerConteo}{%
+\tmtaller{2.1}{Pruebas con incompatibilidades}
+{El principio multiplicativo cuenta todas las combinaciones solo cuando cada
+opci\'on de una etapa puede combinarse con todas las de la siguiente.
+Una matriz de compatibilidad convierte una restricci\'on de software en
+un problema de conteo preciso.}
+{Se prueba una aplicaci\'on en tres navegadores, dos sistemas operativos y
+cuatro perfiles. Un navegador funciona solo en uno de los sistemas;
+los otros dos funcionan en ambos. Calcula casos v\'alidos y tiempo total
+si cada caso tarda 6 minutos sin paralelismo.}
+{\item Sin restricciones habr\'ia $3\cdot2\cdot4=24$ casos.
+\item Los dos navegadores completos aportan $2\cdot2\cdot4=16$.
+\item El navegador restringido aporta $1\cdot1\cdot4=4$.
+\item Total v\'alido: $16+4=20$. Se excluyen cuatro casos incompatibles.
+\item Tiempo: $20\cdot6=120$ minutos. Con cuatro ejecutores y reparto
+perfectamente equilibrado, la cota ideal ser\'ia 30 minutos.}
+{\begin{tmdef}{Cobertura no equivale a producto cartesiano}
+El conteo de configuraciones no garantiza que cada comportamiento del
+programa haya sido probado. Una configuraci\'on puede necesitar muchos casos.
+\end{tmdef}
+El tiempo ideal paralelo ignora preparaci\'on, recursos compartidos y fallos.
+Si cada ejecutor solo admite un sistema operativo, el reparto puede ser
+desigual. Documenta esas restricciones antes de comprometer un plazo.
+
+Una estrategia por pares intenta cubrir todas las parejas compatibles de
+valores sin ejecutar el producto completo. Puede ahorrar tiempo, pero no
+detecta necesariamente errores que exigen la interacci\'on simult\'anea de
+tres o m\'as factores. La estrategia depende del riesgo y no solo del conteo.}
+{\item Construye la matriz navegador--sistema y verifica que tiene cinco
+parejas v\'alidas.
+\item Agrega tres resoluciones de pantalla, todas compatibles. Recalcula
+los casos y el tiempo secuencial.
+\item Prop\'on un reparto de los 20 casos entre cuatro ejecutores,
+indicando qu\'e condiciones necesita para terminar en 30 minutos.}}
+
+\newcommand{\tmTallerCombinatoria}{%
+\tmtaller{2.2}{Equipo y responsables}
+{Elegir un grupo y asignarle cargos son decisiones diferentes.
+Una misma terna genera $3!=6$ asignaciones de tres cargos distintos,
+por eso permutaciones y combinaciones se relacionan mediante un factorial.}
+{De ocho desarrolladores se eligen tres revisores sin cargos.
+Luego se elige un coordinador entre ellos. Cuenta los equipos posibles y
+las selecciones con coordinador. Compara con asignar tres cargos distintos.}
+{\item Sin cargos, el orden no importa: $\binom83=56$ equipos.
+\item Cada equipo permite tres coordinadores: $56\cdot3=168$.
+\item Otra cuenta: elige al coordinador entre ocho y a sus dos compa\~neros
+entre siete: $8\binom72=8\cdot21=168$.
+\item Con tres cargos distintos: $P(8,3)=8\cdot7\cdot6=336$.
+\item Comprueba: $336=3!\cdot56$. Un coordinador y dos iguales no equivale
+a tres cargos: $168\neq336$.}
+{\begin{tmdef}{Restricciones de selecci\'on}
+Una f\'ormula cuenta objetos intercambiables solo bajo las condiciones
+definidas: personas distintas, sin repetici\'on y cargos especificados.
+\end{tmdef}
+Si dos miembros del equipo son especialistas en bases de datos y se exige
+al menos uno, resta a las 56 ternas las que usan solo los seis restantes:
+$56-\binom63=56-20=36$.
+Este uso del complemento suele ser m\'as sencillo que separar todos los casos.
+
+No multipliques por tres para elegir coordinador si solo los especialistas
+pueden ocupar ese cargo: la cantidad disponible cambia entre equipos.
+En ese caso se puede contar primero al coordinador y despu\'es a sus
+compa\~neros, evitando una multiplicaci\'on injustificada.}
+{\item Cuenta las selecciones donde el coordinador debe ser uno de los
+dos especialistas, sin restringir a sus compa\~neros.
+\item Cuenta equipos con exactamente un especialista y con exactamente
+dos. Comprueba su suma con las 36 ternas admisibles.
+\item Dise\~na una regla de rotaci\'on de revisores y explica si est\'as
+contando equipos, secuencias o asignaciones de cargos.}}
+
+\newcommand{\tmTallerRecurrencias}{%
+\tmtaller{2.3}{Costo exacto de divide y vencer\'as}
+{En un \'arbol de recursi\'on equilibrado, el trabajo de un nivel puede ser
+constante respecto al nivel aunque los subproblemas se hagan m\'as peque\~nos:
+se reduce su tama\~no, pero aumenta su cantidad.}
+{Para tama\~nos $n=2^k$, un algoritmo tiene $T(1)=1$ y
+$T(n)=2T(n/2)+n$. Obt\'en una f\'ormula exacta y calcula $T(8)$ y $T(16)$.}
+{\item Hay $k=\log_2n$ niveles internos.
+\item En el nivel $j$ hay $2^j$ problemas de tama\~no $n/2^j$:
+trabajo total $2^j(n/2^j)=n$.
+\item Los niveles internos suman $n\log_2n$ y las $n$ hojas aportan $n$.
+\item $T(n)=n\log_2n+n$; as\'i $T(8)=32$ y $T(16)=80$.
+\item Verifica con la recurrencia: $T(2)=4$, $T(4)=12$,
+$T(8)=2(12)+8=32$. El crecimiento es $\Theta(n\log n)$.}
+{\begin{tmdef}{El caso base importa}
+Una recurrencia sin caso base no determina un costo exacto.
+La f\'ormula anterior se aplica a potencias de dos y al caso base elegido.
+\end{tmdef}
+En una implementaci\'on con tama\~nos arbitrarios, las mitades pueden usar
+piso y techo. Esto cambia los valores exactos, aunque se conserva el orden
+asint\'otico bajo las mismas hip\'otesis de costo.
+
+La recursi\'on tambi\'en ocupa memoria. La profundidad de llamadas es
+$\log_2n$, pero el algoritmo puede necesitar arreglos auxiliares de tama\~no
+proporcional a $n$. No deduzcas la memoria total solo a partir de la altura
+del \'arbol: registra qu\'e datos permanecen vivos en cada llamada.}
+{\item Expande el \'arbol para $n=8$, con costo de cada nodo y de cada nivel.
+\item Cambia el caso base a $T(1)=3$ y deduce la nueva f\'ormula exacta.
+\item Compara $T(n)$ con $n^2$ para $n=8,16,32$. Explica qu\'e conclusiones
+son de conteo y cu\'ales necesitar\'ian medir tiempo real.}}
+
+\newcommand{\tmTallerDivisibilidad}{%
+\tmtaller{2.4}{Sincronizaci\'on de tareas}
+{El m\'inimo com\'un m\'ultiplo encuentra coincidencias de procesos
+peri\'odicos. El m\'aximo com\'un divisor, en cambio, encuentra el mayor
+tama\~no que permite partir dos cantidades en bloques iguales sin sobrantes.}
+{Dos tareas de respaldo comienzan juntas a las 08:00 y se repiten cada
+18 y 30 minutos. Calcula cu\'ando vuelven a coincidir y el mayor bloque
+temporal que divide ambos periodos.}
+{\item Aplica Euclides: $30=1(18)+12$, $18=1(12)+6$, $12=2(6)$.
+\item Por tanto $\operatorname{MCD}(18,30)=6$ minutos.
+\item Para enteros positivos, $\operatorname{MCM}(18,30)=18\cdot30/6=90$.
+\item Coinciden otra vez a las 09:30: han pasado cinco periodos de 18
+y tres de 30.
+\item Un bloque de seis minutos divide ambos periodos:
+$18=3(6)$ y $30=5(6)$. Ning\'un bloque entero mayor divide a los dos.}
+{\begin{tmdef}{Periodo y fase}
+Conocer los periodos no basta si las tareas comenzaron en instantes distintos.
+El c\'alculo por MCM supone que parten juntas.
+\end{tmdef}
+Si una tarea comienza seis minutos despu\'es, la coincidencia exige
+$t\equiv0\pmod{18}$ y $t\equiv6\pmod{30}$.
+La diferencia de fases debe ser divisible por el MCD para que el sistema
+tenga soluci\'on; esta idea conecta con las congruencias.
+
+En un sistema real, las tareas tienen duraci\'on. Dos tareas pueden solaparse
+sin empezar exactamente a la vez. La coincidencia matem\'atica de instantes
+no equivale a una garant\'ia de ausencia de conflictos de disco o red.}
+{\item Lista los primeros seis inicios de cada tarea y verifica la
+coincidencia a los 90 minutos.
+\item Estudia la fase de seis minutos indicada arriba por enumeraci\'on.
+Encuentra la primera coincidencia y el periodo de repetici\'on.
+\item Sup\'on que cada respaldo dura diez minutos. Identifica solapamientos
+en las primeras dos horas y propone un calendario alternativo.}}
+
+\newcommand{\tmTallerModular}{%
+\tmtaller{2.5}{Recorrido de una cola circular}
+{Una cola circular con saltos no visita necesariamente todas las posiciones.
+Desde un estado fijo, un salto $s$ en m\'odulo $m$ visita exactamente
+$m/\operatorname{MCD}(s,m)$ posiciones antes de regresar.}
+{Un planificador usa 12 posiciones numeradas de 0 a 11. Parte de 2 y
+avanza cinco posiciones por turno. Calcula su estado despu\'es de siete
+turnos y determina cu\'antos turnos necesita para volver al inicio.}
+{\item La recurrencia es $x_{k+1}=(x_k+5)\bmod12$, con $x_0=2$.
+\item Por repetici\'on, $x_k=(2+5k)\bmod12$.
+\item $x_7=37\bmod12=1$.
+\item Para volver al inicio: $5k\equiv0\pmod{12}$.
+Como $\operatorname{MCD}(5,12)=1$, el menor $k>0$ es 12.
+\item El recorrido completo es $2,7,0,5,10,3,8,1,6,11,4,9,2$.
+Antes de repetir visit\'o las doce posiciones.}
+{\begin{tmdef}{Residuo can\'onico}
+Para m\'odulo positivo $m$, el representante de un estado se elige
+en $\{0,\ldots,m-1\}$.
+\end{tmdef}
+Si se cambia el salto a cuatro, el recorrido desde 2 es
+$2,6,10,2$: solo tres estados, porque $12/\operatorname{MCD}(4,12)=3$.
+Esto puede importar al repartir turnos: un salto mal elegido dejar\'ia
+posiciones sin atender.
+
+El residuo representa la posici\'on, no el n\'umero total de turnos.
+Dos contadores con el mismo residuo pueden haber completado distintas vueltas.
+Si necesitas detectar una cola llena o una vac\'ia, el \'indice por s\'i solo
+puede ser insuficiente; conserva tambi\'en ocupaci\'on o estado adicional.}
+{\item Repite el recorrido con saltos de tres y de siete. Compara la
+cantidad de estados con la f\'ormula del MCD.
+\item Calcula el estado tras 100 turnos sin enumerarlos.
+\item Dise\~na una cola de cinco posiciones con inserciones y extracciones.
+Explica qu\'e informaci\'on distingue lleno de vac\'io.}}
+
+\newcommand{\tmTallerGrafos}{%
+\tmtaller{2.6}{Ruta de menor latencia}
+{Minimizar el n\'umero de enlaces no siempre minimiza la latencia.
+Un recorrido con m\'as aristas puede tener menor suma de pesos, por eso
+un grafo ponderado conserva informaci\'on que un grafo sin pesos pierde.}
+{Una red no dirigida tiene enlaces $AB=4$, $AC=2$, $CB=1$, $BD=5$ y
+$CD=8$, en milisegundos. Usa Dijkstra desde $A$ para hallar la mejor ruta a $D$.}
+{\item Inicializa $d(A)=0$; tras visitar $A$, $d(B)=4$, $d(C)=2$,
+$d(D)=\infty$.
+\item Visita $C$: mejora $B$ a $2+1=3$ y alcanza $D$ con $2+8=10$.
+\item Visita $B$, de distancia 3: mejora $D$ a $3+5=8$.
+\item Visita $D$ y reconstruye sus predecesores: $A\to C\to B\to D$.
+\item Costo total $2+1+5=8$ ms. La ruta de dos enlaces $A\to B\to D$
+cuesta 9 ms; menos saltos no implica menor costo.}
+{\begin{tmdef}{Peso y unidad}
+Todos los pesos sumados deben medir la misma magnitud.
+No sumes milisegundos con ancho de banda como si fueran comparables.
+\end{tmdef}
+Dijkstra supone pesos no negativos. Si los enlaces son dirigidos,
+las rutas inversas pueden no existir. Registra esas decisiones al construir
+el grafo, en lugar de inferirlas de un dibujo.
+
+La suma de latencias modela una red est\'atica. En producci\'on,
+congesti\'on y colas pueden cambiar los pesos. Un camino que fue \'optimo
+ayer no tiene por qu\'e seguir si\'endolo. La redundancia tambi\'en importa:
+una ruta barata puede depender de un enlace \'unico y fr\'agil.}
+{\item Construye la matriz ponderada, distinguiendo ausencia de enlace
+de un peso cero.
+\item Elimina $CB$ y recalcula el mejor camino a $D$. Luego elimina
+$BD$ y compara el impacto.
+\item Prop\'on un sexto enlace para mejorar la redundancia. Indica
+su peso y justifica la nueva ruta \'optima.}}
+
+\newcommand{\tmTallerIntegracion}{%
+\tmtaller{2.7}{Red redundante y turnos}
+{Un \'arbol con $n$ v\'ertices tiene $n-1$ aristas y cada arista es un puente.
+Agregar una arista crea un ciclo y puede ofrecer una ruta alternativa:
+la redundancia se puede razonar antes de instalar cables.}
+{Cuatro servidores forman el ciclo $A-B-C-D-A$. Cada enlace puede estar
+activo o fallar. Cuenta los estados de enlaces y los que dejan toda la
+red conectada. Adem\'as, un turno avanza una posici\'on por servidor.}
+{\item Hay cuatro enlaces con dos estados cada uno: $2^4=16$ estados.
+\item Con los cuatro enlaces activos la red est\'a conectada: un estado.
+\item Al fallar exactamente un enlace queda una cadena conectada:
+$\binom41=4$ estados adicionales.
+\item Con dos o m\'as fallos quedan como m\'aximo dos aristas; no alcanzan
+para conectar cuatro v\'ertices. Total conectado: $1+4=5$ estados.
+\item Si numeramos $A=0,B=1,C=2,D=3$, el turno es $x_k=k\bmod4$.
+Tras once avances desde $A$, corresponde $D$.}
+{\begin{tmdef}{Contar estados no es asignar probabilidades}
+Los cinco estados conectados de diecis\'eis no dan autom\'aticamente
+una disponibilidad de $5/16$: eso requerir\'ia estados equiprobables.
+\end{tmdef}
+Si cada enlace falla de forma independiente con probabilidad $p$, los
+estados con todos activos tienen probabilidad $(1-p)^4$, y los cuatro
+con un fallo suman $4p(1-p)^3$. La disponibilidad del modelo es la suma,
+no la fracci\'on de estados contados. Esta conexi\'on se desarrolla
+en el cap\'itulo de probabilidad.
+
+El turno circular especifica a qui\'en le corresponde actuar, pero no
+garantiza que ese servidor sea alcanzable. Un planificador debe definir
+c\'omo responde cuando el nodo de turno est\'a aislado o apagado.}
+{\item Dibuja los cinco estados conectados y verifica cada uno por recorrido.
+\item Agrega la diagonal $AC$. Cuenta estados con un \'unico fallo y
+justifica si todos mantienen conectividad.
+\item Dise\~na una regla de turnos que omita servidores no disponibles.
+Explica qu\'e informaci\'on del grafo necesita.}}

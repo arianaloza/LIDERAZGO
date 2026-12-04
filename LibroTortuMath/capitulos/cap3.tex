@@ -1,4 +1,5 @@
 \tmcapitulo{tmVerde}{El lenguaje de los valores desconocidos: desde un plan de hosting hasta el cifrado de un mensaje.}{x}
+\input{capitulos/ampliacion3}
 \chapter{\'Algebra}
 \label{cap:algebra}
 
@@ -56,7 +57,8 @@ Tienen las mismas soluciones. Se obtienen sumando o restando lo mismo, o multipl
 \end{tmdef}
 
 \begin{tmdef}{Grado}
-Es el mayor exponente de la inc\'ognita. Grado 1: lineal. Grado 2: cuadr\'atica. Grado $n$: como m\'aximo $n$ soluciones reales.
+En una ecuaci\'on polin\'omica no nula es el mayor exponente de la inc\'ognita.
+Grado 1: lineal. Grado 2: cuadr\'atica. Grado $n$: como m\'aximo $n$ ra\'ices reales distintas.
 \end{tmdef}
 
 \subsection{Ecuaciones lineales}
@@ -174,7 +176,10 @@ Un archivo de 180 MB se descarga a velocidad constante. Con 10 MB/s m\'as, tarda
 
 \subsection{Cuando no hay f\'ormula: m\'etodos num\'ericos}
 \begin{tmdef}{Bisecci\'on y Newton}
-Bisecci\'on: si $f(a)$ y $f(b)$ tienen signos opuestos, hay una ra\'iz en $[a,b]$; se parte el intervalo a la mitad una y otra vez. Newton: $x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$.
+Bisecci\'on: si $f$ es continua en $[a,b]$ y $f(a)$ y $f(b)$ tienen signos
+opuestos, hay una ra\'iz; se conserva el subintervalo con cambio de signo
+y se repite. Newton: $x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$, cuando la
+derivada existe y no es cero. Su convergencia depende del punto inicial y de $f$.
 \end{tmdef}
 
 \begin{center}
@@ -234,12 +239,15 @@ print(resolver_cuadratica(1, -5, 6))   # [3.0, 2.0]
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerEcuaciones
 \section{Sistemas de ecuaciones}
 \label{sec:3-2}
 \tmgancho{Tres servidores reciben 600 peticiones por segundo. \textquestiondown C\'omo repartes la carga si conoces c\'omo se relacionan entre s\'i?}
 
 \begin{tmconcepto}{el punto donde todo se cumple}
-La soluci\'on de un sistema es el \textbf{punto de cruce}: el \'unico lugar donde todas las ecuaciones se cumplen a la vez.
+Una soluci\'on de un sistema es un \textbf{punto com\'un} donde todas las ecuaciones
+se cumplen a la vez. Puede haber uno, ninguno o varios; en un sistema lineal
+compatible indeterminado hay infinitos.
 \end{tmconcepto}
 
 \tmcomo{el m\'etodo de Gauss}{{Escribe la matriz ampliada},{Haz ceros bajo cada pivote},{Llega a la forma escalonada},{Sustituye hacia atr\'as}}
@@ -380,6 +388,9 @@ print(np.linalg.solve(A, b))    # [1. 2. 3.]
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerSistemas
+\tmvideo{3}{Repasa el planteamiento de ecuaciones y la eliminaci\'on.
+Luego usa matrices y determinantes para verificar las soluciones.}
 \section{Matrices}
 \label{sec:3-3}
 \tmgancho{\textquestiondown C\'omo guarda tu computadora una foto, y c\'omo la rota?}
@@ -411,7 +422,7 @@ Arreglo de $m$ filas y $n$ columnas: $A=[a_{ij}]$. Si $m=n$ es cuadrada. La diag
 \hline
 \rowcolor{tmAzulClaro}\textbf{Tipo} & \textbf{Caracter\'istica}\\ \hline
 Nula $O$ & Todas las entradas son 0\\ \hline
-Diagonal & Solo la diagonal principal es distinta de 0\\ \hline
+Diagonal & Todas las entradas fuera de la diagonal son 0\\ \hline
 Identidad $I$ & Diagonal de unos, ceros fuera\\ \hline
 Sim\'etrica & $a_{ij}=a_{ji}$ (igual a su transpuesta)\\ \hline
 Triangular & Ceros debajo (o encima) de la diagonal\\ \hline
@@ -545,12 +556,15 @@ Sean $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ y $B=\begin{bmatrix}0&-1\\1&0\end{
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerMatrices
 \section{Determinantes}
 \label{sec:3-4}
 \tmgancho{\textquestiondown Hay una forma de saber, con un solo n\'umero, si un sistema tiene soluci\'on \'unica?}
 
 \begin{tmconcepto}{un n\'umero que resume}
-El determinante es un n\'umero-resumen: si es \textbf{cero}, la matriz aplasta el plano y no tiene inversa; si no es cero, todo funciona.
+En una transformaci\'on del plano, el determinante es un n\'umero-resumen:
+si es \textbf{cero}, se pierde una dimensi\'on y no hay inversa;
+si no es cero, la transformaci\'on es reversible sobre $\mathbb R^2$.
 \end{tmconcepto}
 
 \tmcomo{cifrar con Hill}{{Cambia letras por n\'umeros ($A=0$)},{Parte en bloques de 2},{Calcula $K\mathbf p$ y reduce m\'od 26},{Vuelve de n\'umeros a letras}}
@@ -651,7 +665,9 @@ El \'area del tri\'angulo $PQR$ es $\frac12\left|\det\begin{bmatrix}Q-P&R-P\end{
 $P(1, 1)$, $Q(5, 2)$, $R(3, 6)$: los vectores son $(4, 1)$ y $(2, 5)$, con $\det=20-2=18$. \'Area $=9$ unidades cuadradas.
 \end{tmejemplo}
 
-\begin{tmtip}En gr\'aficos por computadora: $\det=0$ aplasta el plano (se pierde informaci\'on); $\det<0$ refleja la figura como un espejo; $|\det|$ es el factor por el que se multiplica el \'area.\end{tmtip}
+\begin{tmtip}En gr\'aficos por computadora: $\det=0$ colapsa el plano
+y pierde informaci\'on; $\det<0$ invierte la orientaci\'on, aunque no
+necesariamente sea una reflexi\'on pura; $|\det|$ multiplica el \'area.\end{tmtip}
 
 \subsection{Aplicaci\'on: cifrado de Hill}
 \begin{center}
@@ -678,7 +694,12 @@ Clave $K=\begin{bmatrix}3&3\\2&5\end{bmatrix}$, $\det K=15-6=9$, coprimo con 26.
 \end{tmejemplo}
 
 \begin{tmsistemas}
-Los determinantes responden: \textquestiondown el sistema tiene soluci\'on \'unica? \textquestiondown la transformaci\'on gr\'afica es reversible? \textquestiondown la clave de cifrado es v\'alida? Por Laplace cuestan $O(n!)$ (imposible con $n=20$: $2{,}4\times10^{18}$ operaciones); por eliminaci\'on, $O(n^3)$ ($8\,000$). Por eso el software siempre escalona.
+Los determinantes ayudan a estudiar unicidad, reversibilidad y claves modulares.
+El desarrollo recursivo general por Laplace tiene costo factorial; la eliminaci\'on
+usa $O(n^3)$ operaciones aritm\'eticas. $20!\approx2{,}43\times10^{18}$
+y $20^3=8000$ ilustran la diferencia de crecimiento, pero no son conteos
+exactos de instrucciones. Las bibliotecas num\'ericas suelen usar factorizaciones
+como LU, con pivoteo.
 \end{tmsistemas}
 
 \begin{tmcodigo}
@@ -724,6 +745,7 @@ print(hill_cifrar("HELP", K))         # HIAT
 
 % =====================================================================
 \clearpage
+\tmTallerDeterminantes
 \section*{Cierre del cap\'itulo 3}
 \addcontentsline{toc}{section}{Cierre del cap\'itulo 3}
 \subsection{Mapa mental}
@@ -782,3 +804,4 @@ Disco (cientos de GB) & 1 & 1 & 4 & 21\\ \hline
 \tmpreg{La clave $K$ de Hill es v\'alida si $\det K$ es coprimo con}{10}{13}{26}{100}
 \tmpreg{Resolver un sistema $n\times n$ por Gauss cuesta}{$O(n!)$}{$O(2^n)$}{$O(n^3)$}{$O(n)$}
 \end{tmquiz}
+\tmCierreTres

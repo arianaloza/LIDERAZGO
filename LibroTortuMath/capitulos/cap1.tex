@@ -1,4 +1,5 @@
 \tmcapitulo{tmAzul}{Conjuntos, l\'ogica, relaciones y funciones: el lenguaje con el que piensan las computadoras.}{x}
+\input{capitulos/ampliacion1}
 \chapter{Fundamentos matem\'aticos}
 \label{cap:fundamentos}
 
@@ -146,6 +147,7 @@ print(usuarios_activos ^ usuarios_premium)   # diferencia simetrica
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerConjuntos
 \section{L\'ogica matem\'atica}
 \label{sec:1-2}
 \tmgancho{\textquestiondown C\'omo decide un programa si debe dejarte entrar al sistema?}
@@ -277,6 +279,7 @@ if (not sistema_inactivo) and token_valido:
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerLogica
 \section{Relaciones}
 \label{sec:1-3}
 \tmgancho{\textquestiondown C\'omo sabe una base de datos qu\'e usuario tiene qu\'e permiso?}
@@ -322,7 +325,9 @@ Transitiva & $(x, y),(y, z)\in R\to(x, z)\in R$ & --\\ \hline
 \end{center}
 
 \subsection{Cierre transitivo: algoritmo de Warshall}
-El cierre transitivo $R^*$ agrega los pares m\'inimos para que $R$ sea transitiva. Costo: $O(n^3)$.
+El cierre transitivo $R^+$ agrega los pares m\'inimos para que $R$ sea transitiva.
+El cierre reflexivo-transitivo es $R^*=I\cup R^+$, donde $I=\{(x,x)\mid x\in A\}$.
+Warshall, inicializado con $M_R$, calcula $R^+$ en $O(n^3)$.
 
 \begin{tmcodigo}
 # W es la matriz M_R (n x n) de ceros y unos
@@ -334,7 +339,7 @@ for k in range(n):
 
 \begin{tmejemplo}{Carpetas alcanzables}
 Con $M_R=\begin{bmatrix}0&1&0\\0&0&1\\0&0&0\end{bmatrix}$ (1$\to$2 y 2$\to$3), en $k=2$ la cadena 1$\to$2$\to$3 crea la arista 1$\to$3:
-\[M_{R^*}=\begin{bmatrix}0&1&1\\0&0&1\\0&0&0\end{bmatrix}.\]
+\[M_{R^+}=\begin{bmatrix}0&1&1\\0&0&1\\0&0&0\end{bmatrix}.\]
 \end{tmejemplo}
 
 \subsection{Equivalencia y orden parcial}
@@ -367,7 +372,9 @@ CREATE TABLE Usuario_Permiso (
 );
 \end{tmcodigo}
 
-\begin{tmcuidado}Simetr\'ica y antisim\'etrica \textbf{no son opuestas}: la igualdad es ambas a la vez, y ``$<$'' no es ninguna de las dos (es antisim\'etrica solo de forma vac\'ia). Revisa siempre con un contraejemplo.\end{tmcuidado}
+\begin{tmcuidado}Sim\'etrica y antisim\'etrica \textbf{no son opuestas}: la igualdad cumple ambas.
+La relaci\'on ``$<$'' en $\mathbb R$ no es sim\'etrica, pero s\'i antisim\'etrica:
+no existen $x<y$ e $y<x$ simult\'aneamente. Revisa cada propiedad por separado.\end{tmcuidado}
 
 \begin{tmejercicios}[Ejercicios 1.3 \hfill {\small\mdseries respuestas en p\'ag. \pageref{resp:1-3}}]
 \label{ej:1-3}
@@ -394,6 +401,9 @@ CREATE TABLE Usuario_Permiso (
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerRelaciones
+\tmvideo{1}{Repasa conjuntos, condiciones booleanas y dependencias antes
+de avanzar a funciones y modelos de varias variables.}
 \section{Funciones}
 \label{sec:1-4}
 \tmgancho{\textquestiondown Por qu\'e un algoritmo con $n^2$ pasos se vuelve imposible de usar cuando $n$ crece?}
@@ -480,7 +490,7 @@ $f(n)=O(g(n))$ si existen $c>0$ y $n_0\ge1$ tales que $0\le f(n)\le c\cdot g(n)$
 $O(1)$ & constante & acceso por \'indice en un arreglo\\ \hline
 $O(\log n)$ & logar\'itmica & b\'usqueda binaria\\ \hline
 $O(n)$ & lineal & recorrer un arreglo\\ \hline
-$O(n\log n)$ & lineal-logar\'itmica & MergeSort, QuickSort\\ \hline
+$O(n\log n)$ & lineal-logar\'itmica & MergeSort; QuickSort en promedio\\ \hline
 $O(n^2)$ & cuadr\'atica & bucles anidados (BubbleSort)\\ \hline
 $O(2^n)$ & exponencial & subconjuntos por fuerza bruta\\ \hline
 \end{tabular}
@@ -495,7 +505,11 @@ $O(2^n)$ & exponencial & subconjuntos por fuerza bruta\\ \hline
 \end{tmejemplo}
 
 \begin{tmsistemas}
-Una \textbf{funci\'on hash} (SHA-256) transforma datos de tama\~no arbitrario en un valor de tama\~no fijo. Debe ser casi inyectiva (pocas colisiones) y de un solo sentido (no se puede invertir). $O(2^n)$ es el motivo por el que probar todas las claves de un cifrado fuerte es inviable.
+Una \textbf{funci\'on hash} (SHA-256) transforma datos de tama\~no arbitrario en un valor de tama\~no fijo.
+No es inyectiva: necesariamente hay colisiones. En un hash criptogr\'afico se busca que
+encontrar colisiones o preim\'agenes sea computacionalmente dif\'icil, no matem\'aticamente imposible.
+Explorar por fuerza bruta un espacio de claves de $n$ bits exige hasta $2^n$ candidatos;
+su viabilidad depende tambi\'en del costo de verificaci\'on.
 \end{tmsistemas}
 
 \begin{tmcuidado}Big-O es una \textbf{cota superior}: $3n^2+5n+12$ tambi\'en es $O(n^3)$, pero lo \'util es la cota m\'as ajustada. Y se descartan constantes y t\'erminos menores.\end{tmcuidado}
@@ -525,6 +539,7 @@ Una \textbf{funci\'on hash} (SHA-256) transforma datos de tama\~no arbitrario en
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerFunciones
 \section{Funciones multivariables}
 \label{sec:1-5}
 \tmgancho{\textquestiondown C\'omo aprende una red neuronal a equivocarse cada vez menos?}
@@ -643,6 +658,7 @@ for k in range(5):
 
 % =====================================================================
 \clearpage
+\tmTallerMultivariables
 \section*{Cierre del cap\'itulo 1}
 \addcontentsline{toc}{section}{Cierre del cap\'itulo 1}
 \subsection{Mapa mental}
@@ -665,7 +681,9 @@ Descenso del gradiente & $w\leftarrow w-\alpha\nabla J(w)$\\ \hline
 
 \subsection{Actividades de cierre: mini proyecto}
 \begin{tmsistemas}
-\textbf{Sistema de autenticaci\'on y control de acceso.} Sea $U$ el conjunto de usuarios registrados, $A\subseteq U$ los administradores y $V(u)\in\{0, 1\}$ la validaci\'on de contrase\~na. El riesgo del servidor es $R(c, i)=0{,}5c+10i$, con $c$ el uso de CPU ($0\le c\le100$) e $i$ los intentos fallidos ($0\le i\le10$). Si $R>50$ entra en \textbf{Modo Seguro} y bloquea todo.
+\textbf{Sistema de autenticaci\'on y control de acceso.} Sea $U$ el conjunto de usuarios registrados, $A\subseteq U$ los administradores y $V(u)\in\{0, 1\}$ la validaci\'on de contrase\~na.
+La pol\'itica permite acceso \'unicamente a administradores con contrase\~na v\'alida y riesgo normal.
+El riesgo del servidor es $R(c, i)=0{,}5c+10i$, con $c$ el uso de CPU ($0\le c\le100$) e $i$ los intentos fallidos ($0\le i\le10$). Si $R>50$ entra en \textbf{Modo Seguro} y bloquea todo.
 \end{tmsistemas}
 
 \begin{tmlista}
@@ -690,3 +708,4 @@ Descenso del gradiente & $w\leftarrow w-\alpha\nabla J(w)$\\ \hline
 \tmpreg{El gradiente de $f$ apunta hacia}{el m\'aximo decrecimiento}{el m\'aximo crecimiento}{un nivel constante}{el origen}
 \tmpreg{El descenso del gradiente se mueve en la direcci\'on}{$+\nabla J$}{$-\nabla J$}{aleatoria}{perpendicular a $\nabla J$}
 \end{tmquiz}
+\tmCierreUno

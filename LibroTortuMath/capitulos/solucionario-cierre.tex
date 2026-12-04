@@ -1,0 +1,476 @@
+\tmcapitulo{tmNavy}{Cincuenta ejercicios, con modelo, pasos y comprobaci\'on.}{x}
+\chapter{Solucionario de los ejercicios de cierre}
+\label{solucionario:cierre}
+\markboth{Solucionario de cierre}{}
+Este solucionario corresponde exclusivamente a los diez ejercicios nuevos
+del final de cada cap\'itulo. Las respuestas de los ejercicios originales
+se conservan en el Ap\'endice A. Consulta cada soluci\'on despu\'es
+de intentar el enunciado y comparar tu procedimiento, no solo el resultado.
+
+\section*{Cap\'itulo 1: Fundamentos matem\'aticos}
+\label{soluciones:1}
+\tmsolfinal{1}{1}{Uni\'on y regiones disjuntas}
+{\item Define $W$ y $M$ en el universo de 240 usuarios.
+\item Activos: $|W\cup M|=150+110-70=190$.
+\item Solo web: $150-70=80$; solo m\'ovil: $110-70=40$.
+\item Inactivos: $240-190=50$.
+\item Comprueba: $80+70+40+50=240$. La intersecci\'on se cuenta
+una sola vez; sumar 150 y 110 sin restarla duplicar\'ia usuarios.}
+\tmsolfinal{1}{2}{Perfiles de permisos}
+{\item Cada permiso tiene dos estados: presente o ausente.
+\item Cuatro decisiones independientes generan $2^4=16$ subconjuntos,
+incluido el vac\'io.
+\item Para exactamente dos permisos, elige dos de cuatro sin orden:
+$\binom42=4!/(2!2!)=6$.
+\item Comprueba por tama\~nos: $1+4+6+4+1=16$.
+Los perfiles no son secuencias: intercambiar el orden de sus permisos
+no genera uno nuevo.}
+\clearpage
+\tmsolfinal{1}{3}{Bloqueo y tabla de verdad}
+{\item Niega la condici\'on completa: $\neg P=\neg(B\wedge T\wedge\neg M)$.
+\item Aplica De Morgan: $\neg P=\neg B\vee\neg T\vee M$.
+\item La tabla completa es:
+\begin{center}\begin{tabular}{ccccc}
+\toprule $B$&$T$&$M$&$P$&$\neg P$\\\midrule
+V&V&V&F&V\\ V&V&F&V&F\\ V&F&V&F&V\\ V&F&F&F&V\\
+F&V&V&F&V\\ F&V&F&F&V\\ F&F&V&F&V\\ F&F&F&F&V\\\bottomrule
+\end{tabular}\end{center}
+\item Solo se despliega con compilaci\'on y pruebas correctas y sin
+mantenimiento. Las columnas finales son complementarias en las ocho filas.}
+\tmsolfinal{1}{4}{Inferencia del estado del pipeline}
+{\item De $q\to r$ y $\neg r$, Modus Tollens da $\neg q$.
+\item De $p\to q$ y $\neg q$, Modus Tollens da $\neg p$.
+\item Alternativamente, el silogismo hipot\'etico produce $p\to r$,
+y con $\neg r$ permite deducir $\neg p$.
+\item Conclusi\'on: no falla la compilaci\'on y no hay el error indicado,
+seg\'un estas premisas. No se deduce que no exista ning\'un otro problema
+del sistema fuera de lo modelado por $p,q,r$.}
+\clearpage
+\tmsolfinal{1}{5}{Cierres de dependencias}
+{\item Los recorridos de dos pasos agregan $(1,3)$ y $(2,4)$.
+\item El recorrido de tres pasos agrega $(1,4)$.
+\item $R^+=\{(1,2),(2,3),(3,4),(1,3),(2,4),(1,4)\}$ tiene seis parejas.
+\item $R^*=R^+\cup\{(1,1),(2,2),(3,3),(4,4)\}$ tiene diez.
+\item Si $(i,j)$ significa que $i$ requiere a $j$, instala $4,3,2,1$.
+Comprueba que cada requisito precede al servicio que lo necesita.}
+\tmsolfinal{1}{6}{Clases de equivalencia}
+{\item Reflexividad: $x-x=0$ es divisible por tres.
+\item Simetr\'ia: si $3\mid(x-y)$, tambi\'en $3\mid(y-x)$.
+\item Transitividad: si tres divide $x-y$ y $y-z$, divide su suma $x-z$.
+\item Las clases son $\{0,3,6\}$, $\{1,4,7\}$ y $\{2,5,8\}$.
+\item Son disjuntas, no vac\'ias y su uni\'on es el universo:
+forman una partici\'on de los nueve identificadores.}
+\clearpage
+\tmsolfinal{1}{7}{Conversi\'on reversible}
+{\item Escribe $y=4x+8$ y despeja $x=(y-8)/4$.
+\item La inversa es $f^{-1}(y)=(y-8)/4$.
+\item Si $f(x_1)=f(x_2)$, entonces $4x_1+8=4x_2+8$ y $x_1=x_2$:
+es inyectiva.
+\item Para todo real $y$, el real $(y-8)/4$ produce $y$:
+es sobreyectiva en $\mathbb R$.
+\item Para salida 60, entrada $(60-8)/4=13$.
+Comprueba $f(13)=52+8=60$.}
+\tmsolfinal{1}{8}{Cota de operaciones}
+{\item Para $n\ge1$, $n\le n^2$ y $1\le n^2$.
+\item $7n^2+2n+5\le14n^2$; toma $c=14$, $n_0=1$.
+\item Los costos son $f(10)=725$ y $f(20)=2845$.
+\item Raz\'on $2845/725=569/145\approx3{,}924$.
+\item La raz\'on tiende a cuatro cuando crece $n$.
+El orden asint\'otico no implica una raz\'on exacta de cuatro
+para cualquier tama\~no finito.}
+\clearpage
+\tmsolfinal{1}{9}{Dominio de un modelo}
+{\item El logaritmo exige $y-x>0$, es decir $y>x$.
+\item La ra\'iz en el denominador exige $9-x^2-y^2>0$;
+no basta igualdad, porque el denominador no puede ser cero.
+\item Dominio: $\{(x,y)\in\mathbb R^2:y>x,\ x^2+y^2<9\}$.
+\item $(0,1)$ cumple ambas: $1>0$ y $1<9$; es admisible.
+\item $(2,1)$ cumple la restricci\'on del c\'irculo, pero no $y>x$.
+No pertenece al dominio. Ambas condiciones deben cumplirse a la vez.}
+\tmsolfinal{1}{10}{Un paso de aprendizaje}
+{\item $\nabla J=(2(w-2),4(b+1))$; en $(0,1)$ es $(-4,8)$.
+\item $J(0,1)=4+8=12$.
+\item Actualiza simult\'aneamente: $(w_1,b_1)=(0,1)-0{,}1(-4,8)
+=(0{,}4;\,0{,}2)$.
+\item $J_1=(-1{,}6)^2+2(1{,}2)^2=5{,}44$.
+\item El m\'inimo global es cero en $(2,-1)$,
+pues ambos cuadrados deben anularse. El paso disminuy\'o la p\'erdida,
+pero todav\'ia no lleg\'o al m\'inimo.}
+\clearpage
+\section*{Cap\'itulo 2: Matem\'atica discreta}
+\label{soluciones:2}
+\tmsolfinal{2}{1}{Conteo compatible}
+{\item Los tres navegadores completos generan $3\cdot3=9$ parejas
+navegador--sistema.
+\item El restringido aporta una pareja; total diez parejas compatibles.
+\item Con dos resoluciones por pareja: $10\cdot2=20$ casos.
+\item Tiempo secuencial: $20\cdot5=100$ minutos.
+\item Comprueba por descarte: $4\cdot3\cdot2=24$ sin restricci\'on,
+menos cuatro incompatibles, da veinte.}
+\tmsolfinal{2}{2}{Revisores y coordinador}
+{\item Equipos sin cargos: $\binom94=9!/(4!5!)=126$.
+\item Cada equipo permite cuatro coordinadores:
+$126\cdot4=504$ selecciones.
+\item Contando primero al coordinador: nueve opciones;
+elige tres compa\~neros entre los ocho restantes.
+\item $9\binom83=9\cdot56=504$, que comprueba el resultado.
+No se asignan cargos distintos a los otros tres miembros.}
+\clearpage
+\tmsolfinal{2}{3}{Secuencias frente a grupos}
+{\item Para la primera tarea hay seis elecciones, para la segunda cinco
+y para la tercera cuatro.
+\item Secuencias: $P(6,3)=6\cdot5\cdot4=120$.
+\item Grupos sin orden: $\binom63=6!/(3!3!)=20$.
+\item Cada grupo admite $3!=6$ \'ordenes, y $20\cdot6=120$.
+La cuenta supone ausencia de restricciones de precedencia.}
+\tmsolfinal{2}{4}{Recurrencia con caso base}
+{\item En cada nivel interno el trabajo total es $n$.
+\item Hay $\log_2n$ niveles internos, con costo $n\log_2n$.
+\item Las $n$ hojas cuestan dos cada una: costo $2n$.
+\item $T(n)=n\log_2n+2n$ para potencias de dos.
+$T(16)=16(4)+32=96$.
+\item Comprueba $T(8)=8(3)+16=40$, por tanto
+$2T(8)+16=96$. El crecimiento es $\Theta(n\log n)$.}
+\clearpage
+\tmsolfinal{2}{5}{Coincidencia peri\'odica}
+{\item Euclides: $36=24+12$, $24=2(12)+0$.
+\item MCD $=12$ minutos.
+\item MCM $=24\cdot36/12=72$ minutos.
+\item La pr\'oxima coincidencia es 08:12.
+\item Comprueba $72=3(24)=2(36)$.
+Este resultado usa inicios simult\'aneos; fases distintas exigir\'ian
+resolver una condici\'on adicional.}
+\tmsolfinal{2}{6}{Primalidad por divisores}
+{\item Si un n\'umero compuesto tiene factores positivos $a,b$,
+alguno es como m\'aximo su ra\'iz cuadrada.
+\item Para 143 basta probar primos hasta $\sqrt{143}<12$:
+$2,3,5,7,11$.
+\item $143=11\cdot13$, por lo que es compuesto.
+\item Para 149, $\sqrt{149}<13$; basta la misma lista de primos.
+No es divisible por ninguno: residuos $1,2,4,2,6$, respectivamente.
+\item Por tanto 149 es primo. No hace falta probar todos los enteros
+hasta 148 para decidirlo.}
+\clearpage
+\tmsolfinal{2}{7}{\'Indice circular}
+{\item La f\'ormula es $x_k=(4+6k)\bmod15$.
+\item $x_8=52\bmod15=7$.
+\item Periodo $=15/\operatorname{MCD}(6,15)=15/3=5$.
+\item Estados: $4,10,1,7,13$, y el siguiente vuelve a 4.
+\item No se visitan las quince posiciones: el salto y el m\'odulo
+tienen divisor com\'un. La lista verifica el periodo cinco.}
+\tmsolfinal{2}{8}{Inverso y congruencia}
+{\item Euclides: $26=3(7)+5$, $7=5+2$, $5=2(2)+1$.
+\item Sustituyendo hacia atr\'as:
+$1=5-2(7-5)=3(26-3\cdot7)-2\cdot7=3\cdot26-11\cdot7$.
+\item El inverso de 7 es $-11\equiv15\pmod{26}$;
+$7(15)=105\equiv1$.
+\item Multiplica la congruencia por 15:
+$x\equiv75\equiv23\pmod{26}$.
+\item Comprueba $7(23)=161=6(26)+5$.
+Las soluciones enteras son $23+26k$; el representante can\'onico es 23.}
+\clearpage
+\tmsolfinal{2}{9}{Dijkstra y predecesores}
+{\item Tras visitar $A$: $d(B)=3$, $d(C)=1$, $d(D)=\infty$.
+\item Visita $C$: $B$ mejora a $1+1=2$ y $D$ a $1+6=7$.
+\item Visita $B$: $D$ mejora a $2+2=4$.
+\item Visita $D$: distancia final cuatro y ruta $A\to C\to B\to D$.
+\item Comprueba su costo $1+1+2=4$;
+$A\to B\to D$ cuesta cinco y $A\to C\to D$ siete.
+Los pesos son no negativos, por lo que Dijkstra es aplicable.}
+\tmsolfinal{2}{10}{Conectividad y disponibilidad}
+{\item Hay cuatro enlaces y dos estados por enlace: $2^4=16$ estados.
+\item Mantienen conectividad el estado sin fallos y los cuatro con
+exactamente uno: cinco estados.
+\item Dos fallos dejan solo dos aristas; conectar cuatro v\'ertices
+requiere al menos tres, as\'i que los dem\'as estados son desconectados.
+\item Con fallos independientes de probabilidad $p$,
+disponibilidad $=(1-p)^4+4p(1-p)^3$.
+\item Para $p=0{,}1$: $0{,}9^4+4(0{,}1)(0{,}9)^3
+=0{,}6561+0{,}2916=0{,}9477$.
+No es $5/16$, porque los estados no son equiprobables.}
+\clearpage
+\section*{Cap\'itulo 3: \'Algebra}
+\label{soluciones:3}
+\tmsolfinal{3}{1}{Comparaci\'on de planes}
+{\item Iguala $90+2x=30+5x$.
+\item $60=3x$, as\'i $x=20$ miles de consultas.
+\item Ambos planes cuestan $130$ Bs en ese consumo.
+\item $C_A-C_B=60-3x$: si $0\le x<20$, B es m\'as barato;
+si $x>20$, A es m\'as barato.
+\item En $x=20$ hay empate. Comprueba, por ejemplo,
+en $x=10$: costos 110 y 80; en $x=30$: 150 y 180.}
+\tmsolfinal{3}{2}{Malla completa}
+{\item Cada enlace une una pareja no ordenada:
+$\binom n2=n(n-1)/2$.
+\item Plantea $n(n-1)/2=45$, equivalente a $n^2-n-90=0$.
+\item Factoriza $(n-10)(n+9)=0$.
+\item Descarta $n=-9$: la cantidad de servidores debe ser entera positiva.
+Resulta $n=10$.
+\item Comprueba $10(9)/2=45$. El modelo supone grafo simple
+no dirigido y un enlace por pareja.}
+\clearpage
+\tmsolfinal{3}{3}{Presupuesto de equipos}
+{\item $x$ PCs, $y$ laptops: $x+y=18$, $3x+5y=70$ en miles de Bs.
+\item Sustituye $x=18-y$: $54-3y+5y=70$.
+\item $2y=16$, por tanto $y=8$ y $x=10$.
+\item Comprueba cantidad $10+8=18$ y costo
+$10(3000)+8(5000)=70\,000$ Bs.
+\item Ambas cantidades son enteras no negativas y cumplen el dominio.
+Una soluci\'on fraccionaria no habr\'ia representado equipos indivisibles.}
+\tmsolfinal{3}{4}{Tres cantidades de servicios}
+{\item De $x-y=2$, $x=y+2$; de $z=2y$, conserva esa expresi\'on.
+\item Sustituye en la suma: $(y+2)+y+2y=12$.
+\item $4y=10$, as\'i $y=2{,}5$, $x=4{,}5$, $z=5$.
+\item Verifica $4{,}5+2{,}5+5=12$, $4{,}5-2{,}5=2$ y $5=2(2{,}5)$.
+\item Es una soluci\'on real. Si las variables contaran instancias
+indivisibles, no habr\'ia soluci\'on entera: el contexto exige explicitar
+esa restricci\'on, no redondear a ciegas.}
+\clearpage
+\tmsolfinal{3}{5}{Producto rectangular}
+{\item $A$ tiene orden $2\times3$ y $B$ orden $3\times2$;
+$AB$ est\'a definido y es $2\times2$.
+\item Primera fila: $(AB)_{11}=1(2)+2(1)+0(0)=4$,
+$(AB)_{12}=1(1)+2(0)+0(2)=1$.
+\item Segunda fila: $(AB)_{21}=0(2)+1(1)+3(0)=1$,
+$(AB)_{22}=0(1)+1(0)+3(2)=6$.
+\item $AB=\begin{bmatrix}4&1\\1&6\end{bmatrix}$.
+El producto $BA$ tambi\'en existe, pero es $3\times3$;
+no puede ser igual a $AB$ por sus dimensiones.}
+\tmsolfinal{3}{6}{Recuperar coordenadas}
+{\item $\det W=2(1)-1(1)=1$.
+\item $W^{-1}=\begin{bmatrix}1&-1\\-1&2\end{bmatrix}$.
+\item Coordenada original:
+$W^{-1}(9,5)^T=(9-5,-9+10)^T=(4,1)^T$.
+\item Comprueba $W(4,1)^T=(8+1,4+1)^T=(9,5)^T$.
+\item El determinante no nulo garantiza inversa en $\mathbb R$,
+de modo que no hay otra entrada que produzca ese punto.}
+\clearpage
+\tmsolfinal{3}{7}{Par\'ametro singular}
+{\item $\det K=k(k+1)-6=k^2+k-6$.
+\item Factoriza: $(k+3)(k-2)$.
+\item Se anula en $k=-3$ y $k=2$; son los valores sin inversa.
+\item Con cualquiera de ellos un sistema cuadrado con esa matriz
+no tiene soluci\'on \'unica: puede ser incompatible o tener infinitas,
+seg\'un el vector independiente.
+\item Para los dem\'as valores reales, $\det K\neq0$ y cualquier
+vector independiente tiene soluci\'on \'unica en $\mathbb R^2$.}
+\tmsolfinal{3}{8}{Cramer}
+{\item Matriz principal $A=\begin{bmatrix}2&1\\1&3\end{bmatrix}$,
+con $D=6-1=5$.
+\item $D_x=\begin{vmatrix}11&1\\18&3\end{vmatrix}=33-18=15$.
+\item $D_y=\begin{vmatrix}2&11\\1&18\end{vmatrix}=36-11=25$.
+\item $x=D_x/D=3$, $y=D_y/D=5$.
+\item Comprueba $2(3)+5=11$ y $3+3(5)=18$.
+La regla se pudo usar porque $D\neq0$.}
+\clearpage
+\tmsolfinal{3}{9}{\'Area transformada}
+{\item Desde el origen, los vectores son $(3,0)^T$ y $(1,2)^T$.
+\item \'Area $=\frac12\left|\begin{vmatrix}3&1\\0&2\end{vmatrix}\right|
+=6/2=3$ unidades cuadradas.
+\item Con determinante $-4$, el factor de \'area es $|-4|=4$.
+\item Nueva \'area $=4(3)=12$ unidades cuadradas.
+\item El signo negativo indica inversi\'on de orientaci\'on,
+no \'area negativa ni necesariamente una reflexi\'on pura.}
+\tmsolfinal{3}{10}{Hill did\'actico}
+{\item $\det H=15-6=9$ y $\operatorname{MCD}(9,26)=1$:
+la clave es invertible m\'odulo 26.
+\item HI es $(7,8)^T$; $H(7,8)^T=(45,54)^T\equiv(19,2)^T$.
+Cifrado: TC.
+\item Como $9^{-1}\equiv3$, la inversa es
+$H^{-1}\equiv3\begin{bmatrix}5&-3\\-2&3\end{bmatrix}
+\equiv\begin{bmatrix}15&17\\20&9\end{bmatrix}$.
+\item Aplica al cifrado: $(15(19)+17(2),20(19)+9(2))^T
+=(319,398)^T\equiv(7,8)^T$.
+\item Se recupera HI. Esta reversibilidad explica la operaci\'on
+matem\'atica, pero Hill no es adecuado para proteger informaci\'on real.}
+\clearpage
+\section*{Cap\'itulo 4: C\'alculo}
+\label{soluciones:4}
+\tmsolfinal{4}{1}{Latencia y continuidad}
+{\item Sustituir $x=6$ da $0/0$, que no es un valor de latencia.
+\item Factoriza $x^2-36=(x-6)(x+6)$.
+\item Para $x\neq6$ la expresi\'on es $x+6$, con l\'imite 12 ms.
+\item Define el valor en 6 como 12 ms y conserva los dem\'as.
+La extensi\'on coincide con la recta $x+6$.
+\item Los l\'imites laterales valen ambos doce, por lo que esta
+asignaci\'on hace continua la funci\'on en ese punto.}
+\tmsolfinal{4}{2}{Racionalizaci\'on}
+{\item La sustituci\'on directa da $0/0$.
+\item Multiplica por el conjugado:
+$\frac{\sqrt{9+x}-3}{x}\frac{\sqrt{9+x}+3}{\sqrt{9+x}+3}$.
+\item El numerador es $(9+x)-9=x$.
+Para $x\neq0$ se simplifica a $1/(\sqrt{9+x}+3)$.
+\item Ahora sustituye: l\'imite $=1/(3+3)=1/6$.
+\item El entorno de cero pertenece al dominio $x\ge-9$.
+No se cancel\'o un cero evaluado, sino un factor para $x\neq0$.}
+\clearpage
+\tmsolfinal{4}{3}{Tangente y aproximaci\'on}
+{\item $T'(n)=0{,}2n+2$.
+\item $T(10)=10+20+5=35$ y $T'(10)=4$.
+\item Tangente $\ell(n)=35+4(n-10)$.
+\item Aproximaci\'on $\ell(11)=39$; exacto
+$T(11)=12{,}1+22+5=39{,}1$.
+\item Error absoluto $0{,}1$. Como $T''=0{,}2>0$,
+la tangente subestima el costo de esta cuadr\'atica.}
+\tmsolfinal{4}{4}{Producto y crecimiento}
+{\item Por producto y cadena,
+$f'(x)=2xe^{-x}-x^2e^{-x}=xe^{-x}(2-x)$.
+\item Para $x>0$, $xe^{-x}>0$, de modo que decide el signo $2-x$.
+\item Aumenta en $(0,2)$ y disminuye en $(2,\infty)$.
+\item El m\'aximo est\'a en $x=2$, con $f(2)=4e^{-2}\approx0{,}5413$.
+\item El cambio de signo de positivo a negativo confirma el m\'aximo;
+adem\'as los extremos del dominio abierto tienden a cero.}
+\clearpage
+\tmsolfinal{4}{5}{Gradiente de una observaci\'on}
+{\item Residuo $e=3w+b-7$; en $(1,1)$ vale $-3$, y $J=9$.
+\item $J_w=6e=-18$, $J_b=2e=-6$.
+\item Actualiza simult\'aneamente:
+$w_1=1+0{,}36=1{,}36$, $b_1=1+0{,}12=1{,}12$.
+\item Residuo nuevo $3(1{,}36)+1{,}12-7=-1{,}8$.
+P\'erdida nueva $3{,}24$, menor que nueve.
+\item La comprobaci\'on usa ambos par\'ametros nuevos.
+Como solo hay una observaci\'on, todos los pares $3w+b=7$
+alcanzan p\'erdida cero.}
+\tmsolfinal{4}{6}{Punto cr\'itico global}
+{\item $f_x=2x-6$ y $f_y=4y+8$; al anularlos, $(x,y)=(3,-2)$.
+\item $f_{xx}=2$, $f_{yy}=4$, $f_{xy}=0$.
+$D=8>0$ y $f_{xx}>0$: m\'inimo local.
+\item Valor $f(3,-2)=9+8-18-16+15=-2$.
+\item Completa cuadrados:
+$f=(x-3)^2+2(y+2)^2-2$.
+\item Ambos cuadrados son no negativos; el m\'inimo es global y
+\'unico, con valor $-2$.}
+\clearpage
+\tmsolfinal{4}{7}{\'Optimo entero}
+{\item En el dominio continuo positivo,
+$C'(n)=4-200/n^2$.
+\item $n_*=\sqrt{50}\approx7{,}071$ y
+$C''=400/n^3>0$.
+\item Vecinos: $C(7)=28+200/7\approx56{,}571$,
+$C(8)=32+25=57$.
+\item El despliegue \'optimo es de siete servidores.
+\item La funci\'on decrece antes de $n_*$ y aumenta despu\'es:
+comparar sus vecinos permite descartar los dem\'as enteros positivos.
+No se compra una fracci\'on de servidor por redondeo arbitrario.}
+\tmsolfinal{4}{8}{M\'aximo en una frontera}
+{\item $B'(x)=-2x+12$ se anula en $x=6$, fuera de $[0,4]$.
+\item En el intervalo admisible $B'(x)\ge4>0$, as\'i que aumenta.
+\item Eval\'ua extremos: $B(0)=-20$ y $B(4)=-16+48-20=12$.
+\item El m\'aximo admisible es 12 en $x=4$.
+\item La derivada en el \'optimo no se anula porque el \'optimo est\'a
+en una frontera. Ignorar el dominio habr\'ia elegido un valor inv\'alido.}
+\clearpage
+\tmsolfinal{4}{9}{Acumulaci\'on y tasa media}
+{\item $N(t)=\int_0^t(8s+4)\,ds=4t^2+4t$.
+\item Total en tres minutos: $N(3)=36+12=48$ solicitudes.
+\item Tasa media: $48/3=16$ solicitudes por minuto.
+\item Comprueba $N'(t)=8t+4=r(t)$ y $N(0)=0$.
+\item La tasa final es $r(3)=28$; no debe confundirse con el promedio
+16. La integral continua modela acumulaci\'on suavizada.}
+\tmsolfinal{4}{10}{Riemann y error}
+{\item $\Delta t=2/4=0{,}5$; extremos derechos $0{,}5,1,1{,}5,2$.
+\item Valores $1{,}25,2,3{,}25,5$; suma derecha
+$0{,}5(11{,}5)=5{,}75=23/4$.
+\item Integral exacta:
+$[t^3/3+t]_0^2=8/3+2=14/3$.
+\item Error absoluto $23/4-14/3=(69-56)/12=13/12\approx1{,}0833$.
+\item Como $t^2+1$ aumenta en $[0,2]$, los rect\'angulos derechos
+sobreestiman. El signo de la diferencia coincide con esa interpretaci\'on.}
+\clearpage
+\section*{Cap\'itulo 5: Probabilidad y estad\'istica}
+\label{soluciones:5}
+\tmsolfinal{5}{1}{R\'eplicas independientes}
+{\item El servicio falla solo cuando fallan ambas:
+$0{,}05(0{,}1)=0{,}005$.
+\item Disponibilidad $=1-0{,}005=0{,}995=99{,}5\%$.
+\item Falla solo la primera: $0{,}05(0{,}9)=0{,}045$.
+Falla solo la segunda: $0{,}95(0{,}1)=0{,}095$.
+\item Exactamente un fallo: $0{,}045+0{,}095=0{,}14$.
+\item Comprueba: ninguna falla $=0{,}95(0{,}9)=0{,}855$;
+$0{,}855+0{,}14+0{,}005=1$. La independencia es una hip\'otesis,
+no una propiedad garantizada por tener dos r\'eplicas.}
+\tmsolfinal{5}{2}{Bayes con alertas}
+{\item Sea $F$ fallo y $A$ alerta. $P(F\cap A)=0{,}1(0{,}8)=0{,}08$.
+\item $P(F^c\cap A)=0{,}9(0{,}05)=0{,}045$.
+\item Probabilidad total de alerta $=0{,}125$.
+\item $P(F\mid A)=0{,}08/0{,}125=0{,}64$.
+\item En 1\,000 sesiones esperadas habr\'ia 80 alertas con fallo
+y 45 falsas: $80/125=64\%$.
+No se confunde con la sensibilidad del 80\%.}
+\clearpage
+\tmsolfinal{5}{3}{Momentos del costo}
+{\item Las probabilidades suman uno.
+\item $E[X]=0(0{,}5)+5(0{,}4)+20(0{,}1)=4$ Bs.
+\item $E[X^2]=25(0{,}4)+400(0{,}1)=50$ Bs$^2$.
+\item $\operatorname{Var}(X)=50-4^2=34$ Bs$^2$.
+\item Desviaci\'on $\sqrt{34}\approx5{,}831$ Bs.
+El promedio de cuatro no es el costo m\'as probable: ese es cero,
+con probabilidad 0,5.}
+\tmsolfinal{5}{4}{Dependencia del total}
+{\item Para $S=\sum_{i=1}^{50}X_i$, la esperanza es $50(4)=200$ Bs.
+\item Con independencia, la varianza es $50(34)=1700$ Bs$^2$.
+\item Si todas reciben la misma tarifa $X$, $S=50X$:
+la esperanza sigue siendo 200 Bs.
+\item Ahora la varianza es $50^2(34)=85\,000$ Bs$^2$.
+\item La diferencia ilustra el efecto de dependencia perfecta:
+el riesgo no se reduce como en la suma de consultas independientes.
+No se multiplica la varianza por cincuenta en ambos escenarios.}
+\clearpage
+\tmsolfinal{5}{5}{Binomial de fallos}
+{\item $X\sim\operatorname{Binomial}(5,0{,}2)$.
+\item $P(X=2)=\binom52(0{,}2)^2(0{,}8)^3
+=10(0{,}04)(0{,}512)=0{,}2048$.
+\item $P(X\ge1)=1-P(X=0)=1-0{,}8^5=0{,}67232$.
+\item Esperanza $np=5(0{,}2)=1$ fallo.
+\item Varianza $np(1-p)=5(0{,}2)(0{,}8)=0{,}8$.
+Se requiere la misma probabilidad e independencia entre servidores.}
+\tmsolfinal{5}{6}{Poisson y duraci\'on}
+{\item En dos minutos, la media es $\lambda=3(2)=6$.
+\item Probabilidad de cero llegadas: $e^{-6}\approx0{,}002479$.
+\item En un minuto, $\lambda=3$.
+Probabilidad de dos: $e^{-3}3^2/2!=(9/2)e^{-3}\approx0{,}224042$.
+\item Las medias corresponden a sus intervalos; no se usa $\lambda=3$
+para ambos.
+\item El proceso homog\'eneo requiere tasa constante y llegadas
+en intervalos disjuntos independientes.}
+\clearpage
+\tmsolfinal{5}{7}{Estandarizaci\'on normal}
+{\item $Z=(X-100)/10$ tiene distribuci\'on normal est\'andar.
+\item Para 120, $z=2$: $P(X\le120)=\Phi(2)=0{,}97725$.
+\item Los extremos 90 y 110 corresponden a $z=-1$ y $z=1$.
+\item $P(90\le X\le110)=\Phi(1)-\Phi(-1)
+=0{,}84134-0{,}15866=0{,}68268$.
+\item Se interpreta como 97,725\% y 68,268\%, respectivamente.
+En una variable continua, incluir o excluir los extremos
+no cambia estas probabilidades.}
+\tmsolfinal{5}{8}{Resumen de latencias}
+{\item Suma $=100$, as\'i $\bar x=12{,}5$ ms;
+mediana $(8+10)/2=9$ ms.
+\item Suma de cuadrados $=4^2+6^2+6^2+8^2+10^2+12^2+14^2+40^2=2192$.
+\item Suma de desviaciones cuadradas $=2192-8(12{,}5)^2=942$.
+Varianza muestral $s^2=942/7\approx134{,}571$ ms$^2$.
+\item $Q_1=6$, $Q_3=(12+14)/2=13$; IQR $=7$.
+Cercas $[-4{,}5;\,23{,}5]$ ms.
+\item El dato 40 es at\'ipico seg\'un esas cercas.
+No se elimina sin investigar; puede representar un pico real de latencia.}
+\clearpage
+\tmsolfinal{5}{9}{Regresi\'on y residuos}
+{\item $\bar x=2$, $\bar y=11/3$, $S_{xx}=2$ y $S_{xy}=3$.
+\item $b=3/2$ y $a=11/3-3=2/3$;
+recta $\hat y=2/3+(3/2)x$.
+\item Predicciones $13/6,11/3,31/6$; residuos
+$-1/6,1/3,-1/6$.
+\item Suman cero y su suma de cuadrados es
+$1/36+1/9+1/36=1/6$.
+\item Para $x=4$, predicci\'on $20/3\approx6{,}667$.
+Es extrapolaci\'on fuera de $[1,3]$: requiere validaci\'on con nuevos datos.}
+\tmsolfinal{5}{10}{Intervalo con t de Student}
+{\item La desviaci\'on poblacional es desconocida; se usa $s$ y
+el cuantil t suministrado con $16-1=15$ grados de libertad.
+\item Error est\'andar $s/\sqrt n=12/4=3$ ms.
+\item Margen $=2{,}131(3)=6{,}393$ ms.
+\item Intervalo $[80-6{,}393;\,80+6{,}393]
+=[73{,}607;\,86{,}393]$ ms.
+\item Bajo las hip\'otesis de muestreo, en repeticiones del procedimiento
+aproximadamente el 95\% de los intervalos contiene la media poblacional.
+No significa que el 95\% de las latencias individuales est\'e en este rango.}

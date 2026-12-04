@@ -132,3 +132,52 @@
 \begin{tmsistemas}
 \textbf{Fuentes para seguir aprendiendo:} ``Matem\'aticas para Ciencias de Computaci\'on'' (Lehman, Leighton y Meyer, MIT OpenCourseWare); ``Matem\'aticas Discretas: una introducci\'on abierta'' (Levin); recursos de criptograf\'ia del NIST (\texttt{nist.gov/cryptography}).
 \end{tmsistemas}
+
+% =====================================================================
+\tmcapitulo{tmNavy}{Explora, construye y detecta patrones con notebooks interactivos.}{x}
+\chapter{Notebooks interactivos de Google Colab}
+\markboth{Ap\'endice H: Notebooks de Google Colab}{}
+\tmgancho{Escanea el QR o abre el enlace para trabajar con cada notebook interactivo en Google Colab.}
+
+\newcommand{\tmcolabtabla}[3]{%
+  \needspace{18\baselineskip}
+  \section*{Cap\'itulo #1: #2}
+  \addcontentsline{toc}{section}{Cap\'itulo #1: #2}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{|p{8.1cm}|p{3cm}|c|}
+  \hline
+  \rowcolor{tmNavy}
+  \textcolor{white}{\textbf{Notebook}} &
+  \textcolor{white}{\textbf{Enlace}} &
+  \textcolor{white}{\textbf{QR}}\\ \hline
+  #3
+  \end{tabular}
+  \end{center}}
+
+\tmcolabtabla{1}{Fundamentos matem\'aticos}{%
+  \tmcolabfila{cap1/A_explorador_venn.ipynb}{Explorador: Venn vivo + Warshall animado}
+  \tmcolabfila{cap1/B_constructor_conjuntos.ipynb}{Constructor: Constructor de conjuntos y l\'ogica}
+  \tmcolabfila{cap1/C_detective_auditoria.ipynb}{Detective: Auditor\'ia de los 120 servidores}}
+
+\tmcolabtabla{2}{Matem\'atica discreta}{%
+  \tmcolabfila{cap2/A_explorador_grafos.ipynb}{Explorador: Grafos animados + Dijkstra paso a paso}
+  \tmcolabfila{cap2/B_constructor_dijkstra.ipynb}{Constructor: Constructor de combinatoria y Dijkstra}
+  \tmcolabfila{cap2/C_detective_red.ipynb}{Detective: Red de 6 servidores -- ruta m\'inima y ciclos}}
+
+\tmcolabtabla{3}{\'Algebra}{%
+  \tmcolabfila{cap3/A_explorador_matrices.ipynb}{Explorador: Transformaciones matriciales vivas}
+  \tmcolabfila{cap3/B_constructor_algebra.ipynb}{Constructor: Constructor de matrices y determinantes}
+  \tmcolabfila{cap3/C_detective_hill.ipynb}{Detective: Descifra el mensaje con Hill}}
+
+\tmcolabtabla{4}{C\'alculo}{%
+  \tmcolabfila{cap4/A_explorador_derivada.ipynb}{Explorador: La derivada naciendo + descenso del gradiente}
+  \tmcolabfila{cap4/B_constructor_calculo.ipynb}{Constructor: Constructor de l\'imites, derivadas e integrales}
+  \tmcolabfila{cap4/C_detective_datacenter.ipynb}{Detective: Optimiza el costo del data center}}
+
+\tmcolabtabla{5}{Probabilidad y estad\'istica}{%
+  \tmcolabfila{cap5/A_explorador_probabilidad.ipynb}{Explorador: Histogramas vivos + \'arbol de Bayes interactivo}
+  \tmcolabfila{cap5/B_constructor_bayes.ipynb}{Constructor: Constructor de probabilidad y estad\'istica}
+  \tmcolabfila{cap5/C_detective_logs.ipynb}{Detective: Detecta anomal\'ias en logs de producci\'on}}
+
+\let\tmcolabtabla\relax

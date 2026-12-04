@@ -1,0 +1,87 @@
+\newtcolorbox{tmsabias}{enhanced,breakable,colback=tmAmbarClaro,colframe=tmAmbar,
+  title={\textquestiondown Sab\'ias que\ldots?},fonttitle=\sffamily\bfseries,
+  colbacktitle=tmAmbar,coltitle=tmNavy,arc=4pt,before skip=10pt,after skip=12pt}
+\newtcolorbox{tmproblema}[1]{enhanced,breakable,colback=tmVerdeClaro,colframe=tmVerde,
+  title={Problema resuelto: #1},fonttitle=\sffamily\bfseries,
+  colbacktitle=tmVerde,coltitle=white,arc=4pt,before skip=10pt,after skip=12pt}
+
+% El problema permanece junto; la profundizacion puede continuar en otra pagina.
+\newcommand{\tmtaller}[7]{%
+  \clearpage
+  \subsection*{Taller #1: #2}
+  \label{taller:#1}
+  \begin{tmsabias}#3\end{tmsabias}
+  \begin{tmproblema}{#2}
+    \noindent\tilcayo[1.8cm]{pensando}\hfill
+    \textbf{Matem\'aticas en Ingenier\'ia de Sistemas}\par\medskip
+    \textbf{Enunciado.} #4\par\medskip
+    \textbf{Resoluci\'on paso a paso.}
+    \begin{tmpasos}#5\end{tmpasos}
+  \end{tmproblema}
+  \needspace{8\baselineskip}
+  \subsection*{Profundizaci\'on #1: del c\'alculo a la decisi\'on}
+  #6
+  \begin{tmejercicios}[Laboratorio guiado del tema #1]
+    \noindent\tilcayo[1.6cm]{reto}\quad
+    \textbf{Explora, comprueba y comunica.}\par\medskip
+    Las siguientes consignas son abiertas: entrega los c\'alculos y justifica
+    tus decisiones. No tienen una \'unica respuesta de dise\~no.
+    \begin{tmlista}#7\end{tmlista}
+  \end{tmejercicios}
+  \begin{tmdef}{Bit\'acora de verificaci\'on}
+    Registra datos y unidades; indica los supuestos; muestra un c\'alculo
+    reproducible; comprueba un caso peque\~no; explica un l\'imite del modelo.
+  \end{tmdef}
+  \noindent\textbf{Notas de tu laboratorio:}\par
+  \foreach \i in {1,...,6}{\noindent{\color{tmAzul!25}\rule{\linewidth}{0.3pt}}\par\vspace{5mm}}%
+  \clearpage}
+
+\newcommand{\tmvideo}[2]{%
+  \begin{tcolorbox}[enhanced,colback=tmAzulClaro,colframe=tmAzul,
+    title={Videotutorial del cap\'itulo #1},fonttitle=\sffamily\bfseries,
+    colbacktitle=tmAzul,coltitle=white,arc=4pt]
+    \begin{minipage}[c]{0.70\linewidth}
+      \tilcayo[1.3cm]{senalando}\quad\textbf{Pausa para aprender}\par
+      #2\par\medskip
+      \ifcsname tmvideourl#1\endcsname
+        \href{\csname tmvideourl#1\endcsname}{Abrir el tutorial en YouTube.}
+      \else
+        \textbf{Tutorial pendiente de grabaci\'on.}
+        El QR abre YouTube, no un video del libro.
+        \href{https://www.youtube.com/}{YouTube (enlace provisional).}
+        El enlace definitivo se configura al publicar el tutorial.
+      \fi
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.25\linewidth}\centering
+      \ifcsname tmvideourl#1\endcsname
+        \qrcode[height=2.5cm]{\csname tmvideourl#1\endcsname}
+      \else
+        \qrcode[height=2.5cm]{https://www.youtube.com/}\par
+        {\scriptsize QR provisional}
+      \fi
+    \end{minipage}
+  \end{tcolorbox}}
+
+\newcommand{\tmcolaburl}[1]{https://colab.research.google.com/github/itssug/tortumath-notebooks/blob/main/#1}
+\newcommand{\tmcolabfila}[2]{%
+    #2 & \href{\tmcolaburl{#1}}{\texttt{\scriptsize Abrir en Colab}} &
+    \qrcode[height=2cm]{\tmcolaburl{#1}}\\ \hline}
+
+\newcommand{\tmentregainicio}[1]{%
+  \clearpage\section*{Diez ejercicios de cierre: cap\'itulo #1}
+  \addcontentsline{toc}{section}{Diez ejercicios de cierre}
+  \label{cierre:#1}
+  \noindent\tilcayo[1.8cm]{reto}\quad
+  \textbf{Resuelve sin consultar el solucionario.}\par
+  Presenta el modelo, los pasos, las unidades y una comprobaci\'on.
+  Las soluciones est\'an al final del libro, p\'ag.~\pageref{soluciones:#1}.}
+\newcommand{\tmejfinal}[3]{%
+  \begin{tmejercicios}[Ejercicio #1.#2]
+    \label{final:#1-#2}#3
+  \end{tmejercicios}}
+\newcommand{\tmsolfinal}[4]{%
+  \subsection*{Soluci\'on #1.#2: #3}
+  \noindent\textit{Enunciado en p\'ag.~\pageref{final:#1-#2}.}
+  \begin{tmejemplo}{resoluci\'on}
+    \begin{tmpasos}#4\end{tmpasos}
+  \end{tmejemplo}}

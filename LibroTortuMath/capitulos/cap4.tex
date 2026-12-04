@@ -1,4 +1,5 @@
 \tmcapitulo{tmAmbar}{Qu\'e tan r\'apido cambia algo, d\'onde es m\'inimo y cu\'anto se acumula: el c\'alculo al servicio de los sistemas.}{x}
+\input{capitulos/ampliacion4}
 \chapter{C\'alculo}
 \label{cap:calculo}
 
@@ -67,7 +68,8 @@ $f(x)$ & 3,9 & 3,99 & 3,999 & 4,001 & 4,01 & 4,1\\ \hline
 \end{center}
 
 \subsection{L\'imites laterales, infinito y notables}
-Un l\'imite existe si y solo si los dos l\'imites laterales ($x\to a^-$ y $x\to a^+$) existen y son iguales.
+En un punto de acumulaci\'on por ambos lados, un l\'imite real existe si y solo si
+los dos l\'imites laterales ($x\to a^-$ y $x\to a^+$) existen y son iguales.
 
 \begin{tmejemplo}{Un l\'imite que no existe}
 $\displaystyle\lim_{x\to0}\frac{|x|}{x}$.
@@ -130,6 +132,7 @@ print(limit(Abs(x)/x, x, 0, "-"))               # -1
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerLimites
 \section{Derivadas}
 \label{sec:4-2}
 \tmgancho{Tu veloc\'imetro no mide el promedio del viaje: mide cu\'anto cambia tu posici\'on ahora mismo. \textquestiondown C\'omo se calcula eso?}
@@ -246,6 +249,7 @@ print(limit(((x + h)**2 - x**2)/h, h, 0))   # 2*x
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerDerivadas
 \section{Derivadas parciales}
 \label{sec:4-3}
 \tmgancho{Si una red neuronal tiene millones de par\'ametros, \textquestiondown c\'omo sabe cu\'al ajustar primero?}
@@ -337,12 +341,17 @@ print([d.subs({x: 1, y: 2}) for d in (diff(f, x), diff(f, y))])  # [4, 13]
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerParciales
+\tmvideo{4}{Conecta l\'imites, derivadas y parciales. Contin\'ua con
+optimizaci\'on e integrales para tomar decisiones y medir acumulaciones.}
 \section{Optimizaci\'on}
 \label{sec:4-4}
 \tmgancho{\textquestiondown Cu\'antos servidores conviene tener para pagar lo m\'inimo sin quedarte corto?}
 
 \begin{tmconcepto}{buscar la cima o el fondo}
-Optimizar es buscar la cima o el fondo de la curva: all\'i la \textbf{pendiente es cero}.
+Optimizar es buscar el mayor o menor valor admisible. En un extremo interior
+diferenciable la \textbf{pendiente es cero}; tambi\'en hay que revisar
+fronteras y puntos donde la derivada no existe.
 \end{tmconcepto}
 
 \tmcomo{la receta de optimizaci\'on}{{Escribe qu\'e quieres optimizar},{Reduce a una variable},{Deriva e iguala a 0},{Clasifica con $f''$}}
@@ -351,7 +360,12 @@ Optimizar es buscar la cima o el fondo de la curva: all\'i la \textbf{pendiente 
 
 \subsection{M\'aximos y m\'inimos}
 \begin{tmdef}{Criterio de la segunda derivada}
-Un punto cr\'itico cumple $f'(c)=0$. Si $f''(c)>0$ es un \textbf{m\'inimo}; si $f''(c)<0$ es un \textbf{m\'aximo}; si $f''(c)=0$ el criterio no concluye.
+Un punto cr\'itico interior del dominio tiene $f'(c)=0$ o una derivada
+inexistente. Para aplicar este criterio se exige $f'(c)=0$ y
+segunda derivada continua en un entorno de $c$:
+si $f''(c)>0$ hay un \textbf{m\'inimo local};
+si $f''(c)<0$, un \textbf{m\'aximo local};
+si $f''(c)=0$, el criterio no concluye.
 \end{tmdef}
 
 \begin{center}
@@ -439,6 +453,7 @@ print(solve(diff(Cn, n), n), Cn.subs(n, 20))  # [20] 80
 \end{tmresumen}
 
 % =====================================================================
+\tmTallerOptimizacion
 \section{Integrales}
 \label{sec:4-5}
 \tmgancho{Si un servidor recibe cada vez m\'as peticiones por minuto, \textquestiondown cu\'antas habr\'a recibido en total despu\'es de 5 minutos?}
@@ -457,7 +472,10 @@ $F$ es una antiderivada de $f$ si $F'=f$; se escribe $\int f(x)\,dx=F(x)+C$. La 
 \end{tmdef}
 
 \begin{tmdef}{Teorema fundamental del c\'alculo}
-Si $F'=f$, entonces $\displaystyle\int_a^bf(x)\,dx=F(b)-F(a)$. Derivar e integrar son operaciones inversas.
+Si $f$ es continua en $[a,b]$ y $F'=f$, entonces
+$\displaystyle\int_a^bf(x)\,dx=F(b)-F(a)$.
+En esas condiciones, derivar la acumulaci\'on recupera $f$ e integrar
+una derivada recupera la funci\'on salvo una constante.
 \end{tmdef}
 
 \begin{center}
@@ -554,6 +572,7 @@ print(sum((4*(i*dt) + 2) * dt for i in range(1, n + 1)))  # ~ 60.05
 
 % =====================================================================
 \clearpage
+\tmTallerIntegrales
 \section*{Cierre del cap\'itulo 4}
 \addcontentsline{toc}{section}{Cierre del cap\'itulo 4}
 \subsection{Mapa mental}
@@ -602,3 +621,4 @@ Teorema fundamental & $\int_a^bf=F(b)-F(a)$\\ \hline
 \tmpreg{$\int2x\,dx$ es}{$x^2+C$}{$2x^2+C$}{$x+C$}{$2+C$}
 \tmpreg{$N(5)=\int_0^5(4x+2)\,dx$ vale}{30}{50}{60}{70}
 \end{tmquiz}
+\tmCierreCuatro

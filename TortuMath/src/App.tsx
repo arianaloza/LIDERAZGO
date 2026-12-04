@@ -14,6 +14,7 @@ import RetoCapitulo1 from "./components/student/RetoCapitulo1";
 import RetoCapitulo2 from "./components/student/RetoCapitulo2";
 import RetoCapitulo3 from "./components/student/RetoCapitulo3";
 import RetoCapitulo4 from "./components/student/RetoCapitulo4";
+import RetoCapitulo5 from "./components/student/RetoCapitulo5";
 import RetosSidebar from "./components/shared/RetosSidebar";
 import GuardiaCapitulo from "./bloqueo/GuardiaCapitulo"; // BLOQUEO CAPÍTULOS
 
@@ -32,7 +33,12 @@ export default function App() {
       const path = window.location.pathname;
       const hash = window.location.hash;
       const search = window.location.search;
-      if (path.includes("capitulo-4") || hash.includes("capitulo-4") || search.includes("capitulo-4")) {
+      if (path.includes("capitulo-5") || hash.includes("capitulo-5") || search.includes("capitulo-5")) {
+        return "/retos/capitulo-5";
+      }
+      if (path.includes("capitulo-5") || hash.includes("capitulo-5") || search.includes("capitulo-5")) {
+        setCurrentRoute("/retos/capitulo-5");
+      } else if (path.includes("capitulo-4") || hash.includes("capitulo-4") || search.includes("capitulo-4")) {
         return "/retos/capitulo-4";
       }
       if (path.includes("capitulo-3") || hash.includes("capitulo-3") || search.includes("capitulo-3")) {
@@ -53,7 +59,12 @@ export default function App() {
       const path = window.location.pathname;
       const hash = window.location.hash;
       const search = window.location.search;
-      if (path.includes("capitulo-4") || hash.includes("capitulo-4") || search.includes("capitulo-4")) {
+      if (path.includes("capitulo-5") || hash.includes("capitulo-5") || search.includes("capitulo-5")) {
+        return "/retos/capitulo-5";
+      }
+      if (path.includes("capitulo-5") || hash.includes("capitulo-5") || search.includes("capitulo-5")) {
+        setCurrentRoute("/retos/capitulo-5");
+      } else if (path.includes("capitulo-4") || hash.includes("capitulo-4") || search.includes("capitulo-4")) {
         setCurrentRoute("/retos/capitulo-4");
       } else if (path.includes("capitulo-3") || hash.includes("capitulo-3") || search.includes("capitulo-3")) {
         setCurrentRoute("/retos/capitulo-3");
@@ -308,6 +319,32 @@ export default function App() {
     }
     setCurrentRoute("/");
   };
+
+  if (currentRoute === "/retos/capitulo-5") {
+    const currentStudent = students.find(s => user && s.email.toLowerCase() === user.email.toLowerCase());
+    return (
+      <GuardiaCapitulo key={5} capitulo={5} onSalir={() => salirDeReto(5)}>
+        {(reportar) => (
+          <RetoCapitulo5
+            onBack={() => salirDeReto(5)}
+            userEmail={user?.email || "sofia.ramos@gmail.com"}
+            studentId={currentStudent?.id || "STU-001"}
+            studentName={currentStudent?.name || "Sofía Ramos Ortiz"}
+            onSuccessCompletion={() => {
+              fetch("http://localhost:5000/api/quizzes")
+                .then(res => res.json())
+                .then(data => {
+                  setQuizScores(data);
+                  lastSyncedQuizScores.current = data;
+                })
+                .catch(() => { });
+            }}
+            onProgresoMisiones={reportar}
+          />
+        )}
+      </GuardiaCapitulo>
+    );
+  }
 
   if (currentRoute === "/retos/capitulo-4") {
     const currentStudent = students.find(s => user && s.email.toLowerCase() === user.email.toLowerCase());

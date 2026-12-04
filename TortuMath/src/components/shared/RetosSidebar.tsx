@@ -10,6 +10,7 @@ import {
   Network, 
   TableProperties, 
   Activity,
+  BarChart3,
   Flame,
   Award
 } from "lucide-react";
@@ -69,17 +70,44 @@ export const RETOS_DATA: RetoItem[] = [
   {
     capitulo: 4,
     titulo: "Capítulo 4: Cálculo",
-    subtitulo: "Límites en Saturación, Derivadas para Optimización de Costos y Sumas de Riemann.",
-    tags: ["Límites 0/0", "C'(x) = 0", "Integral N = 60"],
+    subtitulo: "Límites 0/0, Aproximación Tangente, Optimización de Servidores y Sumas de Riemann.",
+    tags: ["Límites 0/0", "Optimización C(n)", "Integral Riemann"],
     recompensa: "+50 TortuPuntos",
     colorBorder: "border-teal-500/40",
     colorBg: "from-teal-500/10 to-transparent",
     colorText: "text-teal-400",
     icon: <Activity className="w-5 h-5 text-teal-400" />
+  },
+  {
+    capitulo: 5,
+    titulo: "Capítulo 5: Probabilidad y estadística",
+    subtitulo: "Teorema de Bayes en Alertas, Distribuciones Poisson/Normal, Atípicos y Regresión.",
+    tags: ["Bayes P(F|A)", "Poisson & Normal", "Regresión Lineal"],
+    recompensa: "+50 TortuPuntos",
+    colorBorder: "border-rose-500/40",
+    colorBg: "from-rose-500/10 to-transparent",
+    colorText: "text-rose-400",
+    icon: <BarChart3 className="w-5 h-5 text-rose-400" />
   }
 ];
 
+const CHAPTER_BADGES: Record<number, string> = {
+  1: "Lógico de Sistemas",
+  2: "Maestro de Redes",
+  3: "Algebrista Matricial",
+  4: "Optimizador de Cálculo",
+  5: "Analista Bayesiano",
+};
+
 export default function RetosSidebar({ isOpen, onClose, onSelectReto }: RetosSidebarProps) {
+  let progressMap: Record<number, { done: number; total: number }> = {};
+  try {
+    const raw = localStorage.getItem("tortumath_chapter_progress");
+    if (raw) progressMap = JSON.parse(raw);
+  } catch {
+    progressMap = {};
+  }
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -175,6 +203,29 @@ export default function RetosSidebar({ isOpen, onClose, onSelectReto }: RetosSid
                       </span>
                     ))}
                   </div>
+
+                  {(() => {
+                    const prog = progressMap[reto.capitulo];
+                    const done = prog?.done ?? 0;
+                    const total = prog?.total ?? 4;
+                    const completed = done >= total && total > 0;
+                    return (
+                      <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-slate-400 font-mono">
+                          Progreso: <strong className={completed ? "text-emerald-400" : "text-amber-300"}>{done}/{total}</strong>
+                        </span>
+                        {completed ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                            <Award className="w-3 h-3 text-amber-400" /> {CHAPTER_BADGES[reto.capitulo]}
+                          </span>
+                        ) : (
+                          <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div className="h-full bg-amber-400 rounded-full" style={{ width: `${(done / total) * 100}%` }} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               ))}
             </div>

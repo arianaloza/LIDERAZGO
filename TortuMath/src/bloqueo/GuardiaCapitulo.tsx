@@ -44,6 +44,11 @@ export default function GuardiaCapitulo({ capitulo, onSalir, children }: Guardia
   const [progreso, setProgreso] = useState<Progreso>({});
   const [errorCarga, setErrorCarga] = useState("");
   const [avisoDesbloqueo, setAvisoDesbloqueo] = useState(false);
+  const [omitirRecomendacion, setOmitirRecomendacion] = useState(false);
+
+  useEffect(() => {
+    setOmitirRecomendacion(false);
+  }, [capitulo]);
 
   const progresoRef = useRef<Progreso>({});
   const colaGuardado = useRef<Promise<void>>(Promise.resolve());
@@ -148,27 +153,34 @@ export default function GuardiaCapitulo({ capitulo, onSalir, children }: Guardia
     );
   }
 
-  if (!capituloDesbloqueado(progreso, capitulo)) {
+  if (!omitirRecomendacion && !capituloDesbloqueado(progreso, capitulo)) {
     const anterior = capitulo - 1;
     return (
       <Pantalla>
         <Tarjeta>
-          <div className="relative mb-5">
-            <Logo size={64} />
-            <span className="absolute -bottom-2 -right-3 p-2 rounded-full bg-amber-500/20 border border-amber-400/40">
-              <Lock className="w-5 h-5 text-amber-300" />
-            </span>
-          </div>
+          <img
+            src="./tortuga/TortuPensativo.png"
+            alt="Tortu recomendando orden de estudio"
+            className="w-32 h-32 object-contain scale-110 mb-2 drop-shadow-[0_8px_18px_rgba(0,0,0,0.6)]"
+          />
           <span className="text-[10px] uppercase font-black tracking-widest text-amber-300 mb-1">
-            Capítulo {capitulo} bloqueado
+            Recomendación de ruta · Capítulo {capitulo}
           </span>
-          <h2 className="text-xl font-black text-white mb-2">Primero completa el capítulo {anterior}</h2>
-          <p className="text-xs text-slate-400 mb-6">
-            Resuelve los retos del capítulo {anterior} para abrir este capítulo.
+          <h2 className="text-xl font-black text-white mb-2">¿Ya completaste el capítulo {anterior}?</h2>
+          <p className="text-xs text-slate-300 leading-relaxed mb-5">
+            Te recomendamos practicar primero el <strong>Capítulo {anterior}</strong> para aprovechar mejor este módulo, pero el acceso es libre: puedes entrar igual si lo prefieres.
           </p>
-          <button onClick={() => irACapitulo(anterior)} className={botonPrincipal}>
-            Ir al capítulo {anterior} <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="w-full space-y-2.5">
+            <button onClick={() => irACapitulo(anterior)} className={botonPrincipal}>
+              Ir al capítulo {anterior} (Recomendado) <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setOmitirRecomendacion(true)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 transition-all cursor-pointer"
+            >
+              Entrar al capítulo {capitulo} de todos modos
+            </button>
+          </div>
           <div className="flex items-center justify-between w-full mt-5 text-[11px] text-slate-400">
             <button onClick={onSalir} className="flex items-center gap-1 hover:text-white cursor-pointer">
               <ArrowLeft className="w-3.5 h-3.5" /> Volver

@@ -1,1379 +1,548 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import {
-  ArrowLeft,
-  Sparkles,
-  Shield,
-  Check,
-  RotateCcw,
-  BookOpen,
-  Award,
-  Send,
-  Flame,
-  Zap,
-  Terminal,
-  Layers,
-  GraduationCap,
-  Calculator,
-  Compass,
-  Sliders,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  Target,
-  Network,
-  Binary,
-  KeyRound,
-  Hash,
-  Share2,
-  Workflow,
-  Lock,
-  Unlock,
-  AlertCircle,
-  Clock,
-  Server,
-  Activity,
-  Maximize2
-} from "lucide-react";
-import Logo from "../shared/Logo";
+import React, { useMemo, useState } from "react";
+import { Calculator, CheckCircle2, Clock, Network, Server } from "lucide-react";
+import RetoShell, { MissionConfig, RetoCommonProps, RetoPanel, RetoTheme, THEME_STYLES } from "./retos/RetoShell";
 
-export interface RetoCapitulo2Props {
-  onBack?: () => void;
-  userEmail?: string;
-  studentId?: string;
-  studentName?: string;
-  initialTheme?: "tortuga" | "matrix" | "cyber";
-  onSuccessCompletion?: (points: number) => void;
-  onProgresoMisiones?: (resueltas: number, total: number) => void; // BLOQUEO CAPÍTULOS
-}
+export type RetoCapitulo2Props = RetoCommonProps;
 
-interface NetworkNode {
-  id: string;
-  label: string;
-  type: "router" | "switch" | "server" | "database" | "firewall";
-  x: number;
-  y: number;
-}
+export default function RetoCapitulo2(props: RetoCapitulo2Props) {
+  const [theme, setTheme] = useState<RetoTheme>(
+    () => (localStorage.getItem("tortumath_student_theme") as RetoTheme) || props.initialTheme || "tortuga"
+  );
+  const [activeMission, setActiveMission] = useState(0);
+  const styles = THEME_STYLES[theme];
 
-interface NetworkEdge {
-  id: string;
-  from: string;
-  to: string;
-  latency: number;
-  active: boolean;
-}
+  // Misión 1: Matriz de Conteo con Incompatibilidades (Taller 2.1)
+  // 3 navegadores x 2 SO, pero 1 navegador solo en 1 SO -> 5 parejas x 4 perfiles = 20 casos
+  const [perfiles, setPerfiles] = useState(2);
+  const [compatMatrix, setCompatMatrix] = useState<boolean[]>([true, true, true, true, true, false]);
+  const validPairs = compatMatrix.filter(Boolean).length;
+  const totalValidCases = validPairs * perfiles;
+  const mission1Ok = validPairs === 5 && perfiles === 4 && totalValidCases === 20;
 
-const INITIAL_NODES: NetworkNode[] = [
-  { id: "A", label: "Servidor Web A", type: "server", x: 60, y: 150 },
-  { id: "B", label: "Router B", type: "router", x: 190, y: 70 },
-  { id: "C", label: "Switch C (Core)", type: "switch", x: 200, y: 230 },
-  { id: "D", label: "Base de Datos D", type: "database", x: 340, y: 150 },
-];
+  // Misión 2: Euclides (18, 30) & Índice Circular mod 15 (Taller 2.4 + Cierre 2.7)
+  const [mcmInput, setMcmInput] = useState("");
+  const [turnos, setTurnos] = useState(0);
+  const posCircular = (4 + 6 * turnos) % 15;
+  const mission2Ok = mcmInput.trim() === "90" && turnos >= 8;
 
-const INITIAL_EDGES: NetworkEdge[] = [
-  { id: "AB", from: "A", to: "B", latency: 5, active: true },
-  { id: "AC", from: "A", to: "C", latency: 3, active: true },
-  { id: "BC", from: "B", to: "C", latency: 4, active: true },
-  { id: "CD", from: "C", to: "D", latency: 6, active: true },
-];
-
-export default function RetoCapitulo2({
-  onBack,
-  userEmail = "sofia.ramos@gmail.com",
-  studentId = "STU-001",
-  studentName = "Sofía Ramos Ortiz",
-  initialTheme = "tortuga",
-  onSuccessCompletion,
-  onProgresoMisiones
-}: RetoCapitulo2Props) {
-  // Tema
-  const [theme, setTheme] = useState<"tortuga" | "matrix" | "cyber">(() => {
-    return (localStorage.getItem("tortumath_student_theme") as any) || initialTheme;
-  });
-
-  // Recorrido guiado
-  const [guidedTourStep, setGuidedTourStep] = useState<number | null>(1);
-
-  const section1Ref = useRef<HTMLDivElement>(null);
-  const section2Ref = useRef<HTMLDivElement>(null);
-  const section3Ref = useRef<HTMLDivElement>(null);
-  const section4Ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (guidedTourStep === 1 && section1Ref.current) {
-      section1Ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else if (guidedTourStep === 2 && section2Ref.current) {
-      section2Ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else if (guidedTourStep === 3 && section3Ref.current) {
-      section3Ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else if (guidedTourStep === 4 && section4Ref.current) {
-      section4Ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [guidedTourStep]);
-
-  const themeStyles = {
-    tortuga: {
-      bgMain: "bg-[#0B1512] text-[#F1F5F9]",
-      bgCard: "bg-[#0d1e19] border border-emerald-500/20 shadow-[0_4px_24px_rgba(16,185,129,0.05)]",
-      bgCardSubtle: "bg-[#071310] border border-emerald-500/15",
-      accentText: "text-emerald-400",
-      accentBg: "bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.3)]",
-      accentBgLight: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-      badgeClass: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30",
-      glowRing: "focus:ring-emerald-500/40",
-      accentBorder: "border-emerald-500/30",
-      buttonActive: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[inset_0_0_12px_rgba(16,185,129,0.2)]",
-      sliderAccent: "accent-emerald-500",
-      titleGradient: "from-emerald-300 via-emerald-400 to-teal-500",
-      spotlightBorder: "ring-4 ring-emerald-400 shadow-[0_0_35px_rgba(16,185,129,0.45)]",
-    },
-    matrix: {
-      bgMain: "bg-black text-[#00FF66] font-mono",
-      bgCard: "bg-black border border-[#00FF66]/40 shadow-[0_0_25px_rgba(0,255,102,0.15)]",
-      bgCardSubtle: "bg-neutral-950 border border-[#00FF66]/25",
-      accentText: "text-[#00FF66]",
-      accentBg: "bg-[#00FF66] hover:bg-[#33FF88] text-black font-extrabold shadow-[0_0_20px_rgba(0,255,102,0.4)]",
-      accentBgLight: "bg-[#00FF66]/10 text-[#00FF66] border border-[#00FF66]/30",
-      badgeClass: "bg-black text-[#00FF66] border border-[#00FF66]/60 font-mono",
-      glowRing: "focus:ring-[#00FF66]/50",
-      accentBorder: "border-[#00FF66]/40",
-      buttonActive: "bg-[#00FF66]/20 text-[#00FF66] border border-[#00FF66]/80 shadow-[inset_0_0_15px_rgba(0,255,102,0.3)]",
-      sliderAccent: "accent-[#00FF66]",
-      titleGradient: "from-[#00FF66] via-green-300 to-[#33FF88]",
-      spotlightBorder: "ring-4 ring-[#00FF66] shadow-[0_0_35px_rgba(0,255,102,0.5)]",
-    },
-    cyber: {
-      bgMain: "bg-[#030612] text-[#E0E7FF]",
-      bgCard: "bg-[#080D26]/90 backdrop-blur-md border border-[#00D2FF]/30 shadow-[0_0_30px_rgba(0,210,255,0.12)]",
-      bgCardSubtle: "bg-[#05081c] border border-[#00D2FF]/20",
-      accentText: "text-[#00D2FF]",
-      accentBg: "bg-[#00D2FF] hover:bg-[#33E2FF] text-[#030612] font-black shadow-[0_0_25px_rgba(0,210,255,0.5)]",
-      accentBgLight: "bg-[#00D2FF]/10 text-[#00D2FF] border border-[#00D2FF]/30",
-      badgeClass: "bg-[#00D2FF]/10 text-[#00D2FF] border border-[#00D2FF]/40",
-      glowRing: "focus:ring-[#00D2FF]/50",
-      accentBorder: "border-[#00D2FF]/35",
-      buttonActive: "bg-[#00D2FF]/20 text-[#00D2FF] border border-[#00D2FF]/60 shadow-[inset_0_0_15px_rgba(0,210,255,0.3)]",
-      sliderAccent: "accent-[#00D2FF]",
-      titleGradient: "from-[#00D2FF] via-[#9D4EDD] to-[#BD00FF]",
-      spotlightBorder: "ring-4 ring-[#00D2FF] shadow-[0_0_35px_rgba(0,210,255,0.55)]",
-    }
-  }[theme];
-
-  // Estación 1: conteo
-  const [numNavs, setNumNavs] = useState<number>(4);
-  const [numSO, setNumSO] = useState<number>(2);
-  const [numPerfiles, setNumPerfiles] = useState<number>(3);
-
-  const [pwdLength, setPwdLength] = useState<number>(4);
-  const [charSetSize, setCharSetSize] = useState<number>(10);
-
-  const totalTestConfigs = useMemo(() => {
-    return numNavs * numSO * numPerfiles;
-  }, [numNavs, numSO, numPerfiles]);
-
-  const searchSpaceSize = useMemo(() => {
-    return Math.pow(charSetSize, pwdLength);
-  }, [charSetSize, pwdLength]);
-
-  const [combinatoricsN, setCombinatoricsN] = useState<number>(5);
-  const [combinatoricsR, setCombinatoricsR] = useState<number>(3);
-
-  const factorial = (num: number): number => {
-    if (num <= 1) return 1;
-    let res = 1;
-    for (let i = 2; i <= num; i++) res *= i;
-    return res;
+  // Misión 3: Dijkstra (Cierre 2.9: AB=3, AC=1, CB=1, BD=2, CD=6)
+  const [visitedOrder, setVisitedOrder] = useState<string[]>(["A"]);
+  const targetOrder = ["A", "C", "B", "D"];
+  const handleVisitNode = (node: string) => {
+    if (visitedOrder.includes(node)) return;
+    setVisitedOrder((prev) => [...prev, node]);
   };
+  const resetDijkstra = () => setVisitedOrder(["A"]);
+  const dijkstraExact =
+    visitedOrder.length === targetOrder.length && visitedOrder.every((v, i) => v === targetOrder[i]);
 
-  const permutationsCount = useMemo(() => {
-    if (combinatoricsR > combinatoricsN) return 0;
-    return factorial(combinatoricsN) / factorial(combinatoricsN - combinatoricsR);
-  }, [combinatoricsN, combinatoricsR]);
-
-  const combinationsCount = useMemo(() => {
-    if (combinatoricsR > combinatoricsN) return 0;
-    return factorial(combinatoricsN) / (factorial(combinatoricsR) * factorial(combinatoricsN - combinatoricsR));
-  }, [combinatoricsN, combinatoricsR]);
-
-  // Estación 2: aritmética modular
-  const [primeP, setPrimeP] = useState<number>(5);
-  const [primeQ, setPrimeQ] = useState<number>(11);
-
-  const modulusN = useMemo(() => primeP * primeQ, [primeP, primeQ]);
-  const eulerTotient = useMemo(() => (primeP - 1) * (primeQ - 1), [primeP, primeQ]);
-
-  const [counterModulus, setCounterModulus] = useState<number>(16);
-  const [counterInitial, setCounterInitial] = useState<number>(13);
-  const [counterSteps, setCounterSteps] = useState<number>(7);
-
-  const counterFinalState = useMemo(() => {
-    return (counterInitial + counterSteps) % counterModulus;
-  }, [counterInitial, counterSteps, counterModulus]);
-
-  const [gcdA, setGcdA] = useState<number>(48);
-  const [gcdB, setGcdB] = useState<number>(18);
-
-  const euclideanSteps = useMemo(() => {
-    let a = Math.max(gcdA, gcdB);
-    let b = Math.min(gcdA, gcdB);
-    const steps: { dividend: number; divisor: number; quotient: number; remainder: number }[] = [];
-    
-    if (b <= 0) return { result: a, steps };
-
-    while (b > 0) {
-      const q = Math.floor(a / b);
-      const r = a % b;
-      steps.push({ dividend: a, divisor: b, quotient: q, remainder: r });
-      a = b;
-      b = r;
-    }
-    return { result: a, steps };
-  }, [gcdA, gcdB]);
-
-  // Estación 3: grafos
-  const [networkEdges, setNetworkEdges] = useState<NetworkEdge[]>(INITIAL_EDGES);
-  const [selectedRouteTarget, setSelectedRouteTarget] = useState<"D" | "B" | "C">("D");
-
-  const toggleEdge = (edgeId: string) => {
-    setNetworkEdges((prev) =>
-      prev.map((edge) => (edge.id === edgeId ? { ...edge, active: !edge.active } : edge))
-    );
-  };
-
-  const nodeDegrees = useMemo(() => {
-    const degrees: Record<string, number> = { A: 0, B: 0, C: 0, D: 0 };
-    networkEdges.forEach((edge) => {
-      if (edge.active) {
-        degrees[edge.from] = (degrees[edge.from] || 0) + 1;
-        degrees[edge.to] = (degrees[edge.to] || 0) + 1;
-      }
+  // Misión 4: Topología en Anillo A-B-C-D-A (Cierre 2.10)
+  // 4 enlaces: AB, BC, CD, DA. Conectado si fallan 0 o 1 enlace (5 de 16 estados).
+  const [linkFailures, setLinkFailures] = useState<[boolean, boolean, boolean, boolean]>([false, false, false, false]);
+  const [connectedStatesAnswer, setConnectedStatesAnswer] = useState("");
+  const failedCount = linkFailures.filter(Boolean).length;
+  const ringConnected = failedCount <= 1;
+  const toggleLink = (idx: number) => {
+    setLinkFailures((prev) => {
+      const next = [...prev] as [boolean, boolean, boolean, boolean];
+      next[idx] = !next[idx];
+      return next;
     });
-    return degrees;
-  }, [networkEdges]);
-
-  const reachabilityFromA = useMemo(() => {
-    const visited = new Set<string>(["A"]);
-    const queue = ["A"];
-
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      networkEdges.forEach((edge) => {
-        if (!edge.active) return;
-        let neighbor: string | null = null;
-        if (edge.from === current) neighbor = edge.to;
-        if (edge.to === current) neighbor = edge.from;
-
-        if (neighbor && !visited.has(neighbor)) {
-          visited.add(neighbor);
-          queue.push(neighbor);
-        }
-      });
-    }
-
-    return {
-      canReachD: visited.has("D"),
-      canReachB: visited.has("B"),
-      canReachC: visited.has("C"),
-      visitedNodes: Array.from(visited),
-    };
-  }, [networkEdges]);
-
-  const isDIsolated = !reachabilityFromA.canReachD;
-
-  // Misiones
-  // Misión 1
-  const mission1Completed = totalTestConfigs === 24;
-
-  // Misión 2
-  const mission2Completed = counterModulus === 16 && counterInitial === 13 && counterSteps === 7 && counterFinalState === 4;
-
-  // Misión 3
-  const edgeCD = networkEdges.find((e) => e.id === "CD");
-  const mission3Completed = edgeCD !== undefined && !edgeCD.active && isDIsolated;
-
-  const completedMissionsCount = (mission1Completed ? 1 : 0) + (mission2Completed ? 1 : 0) + (mission3Completed ? 1 : 0);
-  const allMissionsCompleted = completedMissionsCount === 3;
-
-  // BLOQUEO CAPÍTULOS
-  useEffect(() => {
-    onProgresoMisiones?.(completedMissionsCount, 3);
-  }, [completedMissionsCount, onProgresoMisiones]);
-
-  // Envío
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
-
-  const playAchievementSound = () => {
-    try {
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-      if (!AudioContextClass) return;
-      const ctx = new AudioContextClass();
-      const notes = [587.33, 739.99, 880.0, 1174.66];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
-
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + idx * 0.09 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.09 + 0.45);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(ctx.currentTime + idx * 0.09);
-        osc.stop(ctx.currentTime + idx * 0.09 + 0.5);
-      });
-    } catch {
-      // Audio fallback
-    }
   };
+  const mission4Ok = failedCount >= 2 && connectedStatesAnswer === "5";
 
-  const showToast = (text: string, type: "success" | "error" | "info" = "info") => {
-    setToastMessage({ text, type });
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 5500);
-  };
-
-  const handleSubmitSolution = async () => {
-    if (!allMissionsCompleted) {
-      showToast("Completa primero las 3 misiones matemáticas del reto para enviar tu solución.", "error");
-      return;
-    }
-
-    setIsSubmitting(true);
-    const quizPayload = {
-      id: `QR-CAP2-${Date.now()}`,
-      studentId: studentId,
-      quizTitle: "Reto Libro Cap. 2: Matemática discreta (Conteo, Modular & Grafos)",
-      score: 100,
-      maxScore: 100,
-      date: new Date().toISOString().split("T")[0],
-      status: "aprobado"
-    };
-
-    try {
-      await fetch("http://localhost:5000/api/quizzes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(quizPayload)
-      }).catch(() => null);
-
-      playAchievementSound();
-      setIsCompleted(true);
-      showToast("¡Reto del Capítulo 2 verificado y completado! +50 TortuPuntos otorgados y racha de estudio incrementada.", "success");
-
-      if (onSuccessCompletion) {
-        onSuccessCompletion(50);
-      }
-
-      const existingPoints = parseInt(localStorage.getItem("tortumath_tortupuntos") || "150", 10);
-      localStorage.setItem("tortumath_tortupuntos", (existingPoints + 50).toString());
-
-      const currentStreak = parseInt(localStorage.getItem("tortumath_streak") || "4", 10);
-      localStorage.setItem("tortumath_streak", (currentStreak + 1).toString());
-    } catch {
-      showToast("Reto verificado localmente. Puntos acreditados con éxito.", "success");
-      playAchievementSound();
-      setIsCompleted(true);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const missions: MissionConfig[] = useMemo(
+    () => [
+      {
+        id: "m1",
+        title: "Matriz de Pruebas con Incompatibilidades",
+        shortTitle: "Conteo y Matriz",
+        bookRef: "Sec. 2.1 • Taller 2.1",
+        formula: "Casos = (2·2 + 1·1) · 4 = 20",
+        objective:
+          "Mantén 5 parejas válidas navegador–SO en la matriz y ajusta los perfiles a 4 para obtener exactamente 20 casos válidos.",
+        hint: "Con 2 navegadores completos (2×2 = 4) y 1 navegador restringido a 1 SO (1×1 = 1), tienes 5 parejas válidas. Multiplica por 4 perfiles para llegar a 20.",
+        theory: {
+          concept: "El principio multiplicativo solo se aplica directo cuando todas las opciones se combinan libremente. Si hay incompatibilidades (ej. Safari no corre en Linux), separamos en casos válidos y sumamos.",
+          exampleTitle: "Conteo con restricciones:",
+          exampleSteps: [
+            "Chrome y Firefox (2) × 2 SO = 4 parejas.",
+            "Safari (1) × 1 SO = 1 pareja. Total = 5 parejas.",
+            "Con 4 perfiles: 5 × 4 = 20 casos válidos.",
+          ],
+        },
+        tutorialSteps: [
+          {
+            side: "left",
+            title: "Revisa la matriz Navegador × SO",
+            instruction: "Deja 5 celdas en '✓ Compatible' y 1 en '✕ Incompatible' (por ejemplo Safari en Windows o Linux).",
+          },
+          {
+            side: "right",
+            title: "Ajusta los perfiles a 4",
+            instruction: "Mueve el deslizador de perfiles hasta 4 para obtener 5 × 4 = 20 casos totales.",
+          },
+        ],
+        explanation: {
+          why: "Sin restricciones tendrías 3 × 2 × 4 = 24 pruebas, pero Safari no corre en uno de los sistemas, así que se descartan 4 combinaciones imposibles y quedan exactamente 20 pruebas reales.",
+          realWorld: "Un equipo de calidad (QA) usa estas matrices antes de lanzar una app para calcular cuántas horas de prueba necesita realmente y no perder tiempo intentando probar combinaciones que no existen.",
+        },
+        completed: mission1Ok,
+        icon: <Calculator className="w-3.5 h-3.5 text-emerald-400" />,
+      },
+      {
+        id: "m2",
+        title: "Sincronización por Euclides y Reloj Modular",
+        shortTitle: "Euclides y Módulo",
+        bookRef: "Sec. 2.4–2.5 • Taller 2.4",
+        formula: "MCM(18,30) = 18·30 / MCD(18,30)",
+        objective:
+          "Calcula el MCM de dos respaldos (18 y 30 min) e ingresa el resultado, luego avanza el índice circular (inicio 4, paso +6 mod 15) hasta el turno 8.",
+        hint: "MCD(18,30) = 6, así que MCM = 540 / 6 = 90 minutos. Luego presiona 'Avanzar +1 turno' 8 veces para ver (4 + 48) mod 15 = 7.",
+        theory: {
+          concept: "El algoritmo de Euclides encuentra el Máximo Común Divisor (MCD) dividiendo residuos. Con él calculamos el MCM para sincronizar tareas periódicas. La aritmética modular (mod N) modela arreglos circulares y relojes.",
+          exampleTitle: "Euclides + Reloj Modular:",
+          exampleSteps: [
+            "MCD(18, 30) = 6 → MCM(18, 30) = (18 × 30) / 6 = 90 min.",
+            "En anillo de 15 posiciones: pos = (4 + 6 · turno) mod 15.",
+          ],
+        },
+        tutorialSteps: [
+          {
+            side: "left",
+            title: "Calcula el MCM",
+            instruction: "Mira los pasos de Euclides (MCD = 6) y escribe 90 en el campo de MCM.",
+          },
+          {
+            side: "right",
+            title: "Gira el reloj modular 8 veces",
+            instruction: "Haz clic en 'Avanzar +1 turno (+6 mod 15)' hasta llegar al Turno 8.",
+          },
+        ],
+        explanation: {
+          why: "Cada 18 y 30 minutos las tareas avanzan a distinto ritmo; 90 es el primer minuto donde ambos ciclos completan vueltas exactas (5 vueltas de 18 min y 3 vueltas de 30 min). En el reloj módulo 15, al llegar al 14 das la vuelta al 0 como en un reloj normal.",
+          realWorld: "Sirve para saber cuándo chocarán dos copias de seguridad automáticas para evitar que saturen el disco duro, y los índices circulares se usan en colas de turnos y cifrado de mensajes.",
+        },
+        completed: mission2Ok,
+        icon: <Clock className="w-3.5 h-3.5 text-cyan-400" />,
+      },
+      {
+        id: "m3",
+        title: "Camino Más Corto con Dijkstra en Red",
+        shortTitle: "Grafo y Dijkstra",
+        bookRef: "Sec. 2.6 • Cierre 2.9",
+        formula: "d(v) = min(d(v), d(u) + w(u,v))",
+        objective:
+          "Partiendo desde A, haz clic en los nodos en el orden exacto en que Dijkstra los fija hasta llegar a D (costo mínimo = 4).",
+        hint: "Desde A (0), el vecino más cercano es C (1). Desde C, B baja a 1+1 = 2 (mejor que 3 directo). Finalmente desde B llegas a D con costo 2+2 = 4.",
+        theory: {
+          concept: "El algoritmo de Dijkstra encuentra la ruta más barata en redes con pesos positivos. En cada paso fija el nodo no visitado con menor distancia acumulada y actualiza a sus vecinos.",
+          exampleTitle: "Traza desde A:",
+          exampleSteps: [
+            "Inicio: A=0. Vecinos: C=1, B=3 → fijamos C (1).",
+            "Desde C: B mejora a 1+1=2; D=1+6=7 → fijamos B (2).",
+            "Desde B: D mejora a 2+2=4 → fijamos D (4).",
+          ],
+        },
+        tutorialSteps: [
+          {
+            side: "left",
+            title: "Haz clic en los nodos en orden Dijkstra",
+            instruction: "A ya está fijado. Haz clic en C, luego en B y por último en D sobre el grafo.",
+          },
+          {
+            side: "right",
+            title: "Comprueba la secuencia A → C → B → D",
+            instruction: "Si te equivocas, presiona 'Reiniciar recorrido' para intentarlo de nuevo.",
+          },
+        ],
+        explanation: {
+          why: "Aunque hay un camino directo A → B que cuesta 3, dar un pequeño rodeo por C (A → C → B) solo cuesta 1 + 1 = 2. Sumando el tramo final a D (+2), el total baja a 4.",
+          realWorld: "Es la misma lógica que usa Google Maps para elegir la ruta con menos tráfico, o los routers de Internet para enviar tus mensajes por los cables menos congestionados.",
+        },
+        completed: dijkstraExact,
+        icon: <Network className="w-3.5 h-3.5 text-amber-400" />,
+      },
+      {
+        id: "m4",
+        title: "Disponibilidad y Corte en Anillo de Servidores",
+        shortTitle: "Anillo y Redundancia",
+        bookRef: "Sec. 2.7 • Cierre 2.10",
+        formula: "Estados conectados = C(4,0) + C(4,1) = 5",
+        objective:
+          "Simula un corte de enlace haciendo fallar al menos 2 enlaces en el anillo A–B–C–D–A y responde cuántos de los 16 estados totales mantienen la red conectada.",
+        hint: "Un ciclo de 4 enlaces soporta 0 fallos (1 estado) o 1 fallo (4 estados). Con 2 o más fallos el anillo se parte. Total conectado = 5 de 16.",
+        theory: {
+          concept: "En redes de servidores, una topología en anillo tolera 1 enlace caído porque los datos dan la vuelta por el otro lado. Con 2 enlaces caídos, el anillo se divide en islas desconectadas.",
+          exampleTitle: "Combinatoria de fallos (4 enlaces):",
+          exampleSteps: [
+            "0 fallos: C(4,0) = 1 estado conectado.",
+            "1 fallo: C(4,1) = 4 estados conectados. Total = 5 de 16.",
+          ],
+        },
+        tutorialSteps: [
+          {
+            side: "left",
+            title: "Simula un corte en el anillo",
+            instruction: "Haz clic sobre al menos 2 enlaces verdes del anillo para ver cómo la red pasa a PARTICIONADA.",
+          },
+          {
+            side: "right",
+            title: "Selecciona los estados conectados",
+            instruction: "Elige el botón '5' (1 estado sin fallos + 4 estados con 1 fallo).",
+          },
+        ],
+        explanation: {
+          why: "En un anillo cerrado, si se corta 1 solo cable, los servidores todavía pueden comunicarse dando la vuelta por el otro lado (eso da 1 estado sin fallos + 4 estados con 1 fallo = 5). Pero si se cortan 2 cables, la red queda partida en dos islas.",
+          realWorld: "Las redes de fibra óptica de las ciudades se construyen en anillo justamente para que, si una excavadora corta un cable por accidente, el servicio de Internet siga funcionando sin que nadie lo note.",
+        },
+        completed: mission4Ok,
+        icon: <Server className="w-3.5 h-3.5 text-teal-400" />,
+      },
+    ],
+    [mission1Ok, mission2Ok, dijkstraExact, mission4Ok]
+  );
 
   return (
-    <div className={`min-h-screen ${themeStyles.bgMain} transition-colors duration-300 font-sans pb-28`}>
-      {/* Notificación */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-5 right-5 z-50 max-w-md p-4 rounded-xl shadow-2xl backdrop-blur-xl border border-emerald-500/40 bg-neutral-900/95 text-white flex items-start gap-3"
-          >
-            <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-              <Award className="w-5 h-5 text-emerald-400" />
+    <RetoShell
+      {...props}
+      capitulo={2}
+      titulo="Matemática discreta"
+      subtitulo="Explora matrices de compatibilidad, algoritmo de Euclides, aritmética modular, Dijkstra y tolerancia a fallos en grafos."
+      quizTitle="Reto Libro Cap. 2: Matemática discreta (Conteo, Euclides, Modular & Grafos)"
+      heroIcon={<Network className="w-6 h-6 text-cyan-400" />}
+      missions={missions}
+      activeMissionIndex={activeMission}
+      onSelectMission={setActiveMission}
+      theme={theme}
+      onThemeChange={setTheme}
+    >
+      {/* MISIÓN 1: MATRIZ DE COMPATIBILIDAD */}
+      {activeMission === 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <RetoPanel side="left" className={`lg:col-span-7 p-5 rounded-2xl ${styles.bgCard} space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white">Matriz Navegador × Sistema Operativo</h4>
+            <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+              <div className="text-slate-400 py-2">Navegador \ SO</div>
+              <div className="text-cyan-300 py-2 bg-black/30 rounded-lg">Linux</div>
+              <div className="text-emerald-300 py-2 bg-black/30 rounded-lg">Windows</div>
+              {["Chrome", "Firefox", "Safari"].map((nav, r) => (
+                <React.Fragment key={nav}>
+                  <div className="flex items-center justify-center text-slate-200 bg-black/20 rounded-lg py-2">{nav}</div>
+                  {[0, 1].map((c) => {
+                    const idx = r * 2 + c;
+                    const active = compatMatrix[idx];
+                    return (
+                      <button
+                        key={c}
+                        onClick={() =>
+                          setCompatMatrix((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                        }
+                        className={`py-2.5 rounded-xl border font-mono cursor-pointer transition-all ${
+                          active
+                            ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
+                            : "bg-rose-500/15 border-rose-500/40 text-rose-300"
+                        }`}
+                      >
+                        {active ? "✓ Compatible" : "✕ Incompatible"}
+                      </button>
+                    );
+                  })}
+                </React.Fragment>
+              ))}
             </div>
-            <div className="flex-1">
-              <h4 className="font-bold text-sm text-emerald-300">Notificación del Reto</h4>
-              <p className="text-xs text-slate-300 mt-0.5">{toastMessage.text}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </RetoPanel>
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 backdrop-blur-md bg-neutral-950/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-              title="Volver"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          )}
-          <Logo size={36} />
-          <div className="hidden sm:block">
-            <h1 className="font-black text-lg tracking-tight text-white leading-none">
-              Tortu<span className={themeStyles.accentText}>Math</span>
-            </h1>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-              Plataforma Interactiva
-            </span>
-          </div>
+          <RetoPanel side="right" className={`lg:col-span-5 p-5 rounded-2xl ${styles.bgCard} space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white">Perfiles de Prueba y Tiempo Total</h4>
+            <div className={`p-3.5 rounded-xl ${styles.bgCardSubtle} space-y-2`}>
+              <div className="flex justify-between text-xs font-bold">
+                <span className="text-slate-300">Cantidad de Perfiles</span>
+                <span className="font-mono text-cyan-300">{perfiles} perfiles</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={6}
+                value={perfiles}
+                onChange={(e) => setPerfiles(Number(e.target.value))}
+                className={`w-full cursor-pointer ${styles.sliderAccent}`}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div className={`p-3 rounded-xl ${styles.bgCardSubtle}`}>
+                <div className="text-[11px] text-slate-400">Parejas válidas</div>
+                <div className="text-xl font-mono font-black text-white">{validPairs} / 6</div>
+              </div>
+              <div className={`p-3 rounded-xl ${styles.bgCardSubtle}`}>
+                <div className="text-[11px] text-slate-400">Casos Totales</div>
+                <div className={`text-xl font-mono font-black ${totalValidCases === 20 ? "text-emerald-400" : "text-amber-300"}`}>
+                  {totalValidCases}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-xs text-slate-300 bg-black/30 p-3 rounded-xl border border-white/10">
+              Con 6 min por caso y 4 ejecutores en paralelo: tiempo ideal ={" "}
+              <strong className="text-amber-300">{(totalValidCases * 6) / 4} minutos</strong>.
+            </div>
+          </RetoPanel>
         </div>
+      )}
 
-        <div className="flex items-center gap-2.5">
-          <span className={`hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${themeStyles.badgeClass} shadow-sm`}>
-            <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-            <span>Reto del Libro — Capítulo 2</span>
-          </span>
-
-          <button
-            onClick={() => setGuidedTourStep((prev) => (prev === null ? 1 : null))}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all shadow-sm cursor-pointer ${
-              guidedTourStep !== null
-                ? "bg-amber-400 text-black border border-amber-300 ring-2 ring-amber-400/50"
-                : "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
-            }`}
-            title="Activar o desactivar el modo guiado paso a paso"
-          >
-            <Compass className="w-3.5 h-3.5" />
-            <span>{guidedTourStep !== null ? "Modo Guiado Activo" : "Iniciar Modo Guiado"}</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10">
-          <button
-            onClick={() => {
-              setTheme("tortuga");
-              localStorage.setItem("tortumath_student_theme", "tortuga");
-            }}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-              theme === "tortuga" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Tortuga</span>
-          </button>
-          <button
-            onClick={() => {
-              setTheme("matrix");
-              localStorage.setItem("tortumath_student_theme", "matrix");
-            }}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer font-mono ${
-              theme === "matrix" ? "bg-[#00FF66] text-black shadow-sm font-extrabold" : "text-slate-400 hover:text-[#00FF66]"
-            }`}
-          >
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Matrix</span>
-          </button>
-          <button
-            onClick={() => {
-              setTheme("cyber");
-              localStorage.setItem("tortumath_student_theme", "cyber");
-            }}
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-              theme === "cyber" ? "bg-[#00D2FF] text-[#030612] shadow-sm font-extrabold" : "text-slate-400 hover:text-[#00D2FF]"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Cyber</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Contenido */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-
-        {/* Encabezado capítulo 2 */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`p-6 sm:p-8 rounded-2xl ${themeStyles.bgCard} relative overflow-hidden`}
-        >
-          <div className="relative z-10 max-w-3xl space-y-3">
-            <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider ${themeStyles.badgeClass}`}>
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-                Ingeniería de Sistemas • Laboratorio de Campo
-              </span>
-              <span className="text-xs text-slate-300 flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-bold">
-                <Flame className="w-3.5 h-3.5 text-amber-400" /> Recompensa: +50 TortuPuntos
-              </span>
+      {/* MISIÓN 2: EUCLIDES Y RELOJ MODULAR */}
+      {activeMission === 1 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <RetoPanel side="left" className={`lg:col-span-6 p-5 rounded-2xl ${styles.bgCard} space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white">Algoritmo de Euclides: Respaldos cada 18 y 30 min</h4>
+            <div className="space-y-1.5 font-mono text-xs bg-black/40 p-3.5 rounded-xl border border-white/10">
+              <div>30 = 1 · (18) + 12</div>
+              <div>18 = 1 · (12) + 6</div>
+              <div className="text-emerald-400 font-bold">12 = 2 · (6) + 0  ⇒  MCD(18, 30) = 6 min</div>
             </div>
-
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Capítulo 2: <span className={`bg-gradient-to-r ${themeStyles.titleGradient} bg-clip-text text-transparent`}>Matemática discreta</span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Laboratorio interactivo sincronizado con el libro impreso. Aplica los principios de conteo, 
-              aritmética modular y teoría de grafos en escenarios reales de ciberseguridad, pruebas de software y topología de redes.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-300">
-              <div className="flex items-center gap-1.5 bg-black/30 px-2.5 py-1 rounded-lg border border-white/5">
-                <Shield className="w-4 h-4 text-emerald-400" />
-                <span>Estudiante: <strong>{studentName}</strong> ({studentId})</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-black/30 px-2.5 py-1 rounded-lg border border-white/5">
-                <Network className="w-4 h-4 text-cyan-400" />
-                <span>Conteo • Aritmética Modular • Grafos de Servidores</span>
-              </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-300 block">
+                ¿Cada cuántos minutos coinciden ambos respaldos (MCM)?
+              </label>
+              <input
+                type="number"
+                value={mcmInput}
+                onChange={(e) => setMcmInput(e.target.value)}
+                placeholder="Ej: 90"
+                className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm font-mono text-white focus:outline-none focus:border-emerald-400"
+              />
             </div>
-          </div>
+          </RetoPanel>
 
-          <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-10 pointer-events-none flex items-center justify-center">
-            <Network className="w-80 h-80 text-white" />
-          </div>
-        </motion.div>
-
-        {/* Misiones */}
-        <section className={`p-5 sm:p-6 rounded-2xl ${themeStyles.bgCard} border border-slate-700/80 space-y-4`}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                <Target className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-white">Consola de Misiones del Reto</h3>
-                <p className="text-xs text-slate-400">Completa las 3 tareas del libro para desbloquear la validación y obtener tus puntos:</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono font-bold text-slate-300">
-                Progreso: <strong className={allMissionsCompleted ? "text-emerald-400 text-sm" : "text-amber-400 text-sm"}>{completedMissionsCount} / 3 Misiones</strong>
-              </span>
-              <div className="w-28 h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${allMissionsCompleted ? "bg-emerald-400" : "bg-amber-400"}`}
-                  style={{ width: `${(completedMissionsCount / 3) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div
-              onClick={() => setGuidedTourStep(1)}
-              className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-                mission1Completed
-                  ? "bg-emerald-950/20 border-emerald-500/40 text-emerald-200"
-                  : "bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300"
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="flex items-center gap-1.5">
-                  <Calculator className="w-3.5 h-3.5 text-cyan-400" /> Misión 1: Espacio de Pruebas
-                </span>
-                {mission1Completed ? (
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] flex items-center gap-1 font-bold">
-                    <Check className="w-3 h-3" /> Cumplida
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 text-[10px] font-bold">
-                    Pendiente
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] leading-tight text-slate-400">
-                Ajusta las variables de prueba para obtener un total de N = 24 configuraciones posibles.
-              </p>
-            </div>
-
-            <div
-              onClick={() => setGuidedTourStep(2)}
-              className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-                mission2Completed
-                  ? "bg-emerald-950/20 border-emerald-500/40 text-emerald-200"
-                  : "bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300"
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" /> Misión 2: Contador Modular
-                </span>
-                {mission2Completed ? (
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] flex items-center gap-1 font-bold">
-                    <Check className="w-3 h-3" /> Cumplida
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 text-[10px] font-bold">
-                    Pendiente
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] leading-tight text-slate-400">
-                Configura el contador m = 16 en estado 13 con 7 saltos: (13 + 7) mod 16 = 4.
-              </p>
-            </div>
-
-            <div
-              onClick={() => setGuidedTourStep(3)}
-              className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
-                mission3Completed
-                  ? "bg-emerald-950/20 border-emerald-500/40 text-emerald-200"
-                  : "bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300"
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="flex items-center gap-1.5">
-                  <Network className="w-3.5 h-3.5 text-teal-400" /> Misión 3: Enlace Crítico
-                </span>
-                {mission3Completed ? (
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] flex items-center gap-1 font-bold">
-                    <Check className="w-3 h-3" /> Cumplida
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 text-[10px] font-bold">
-                    Pendiente
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] leading-tight text-slate-400">
-                Desactiva el enlace C-D para aislar el nodo de Base de Datos D y verificar la vulnerabilidad.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Estación 1 */}
-        <section
-          ref={section1Ref}
-          className={`p-6 sm:p-8 rounded-2xl ${themeStyles.bgCard} transition-all duration-300 ${
-            guidedTourStep === 1 ? themeStyles.spotlightBorder : ""
-          } space-y-6`}
-        >
-          <div className="p-4 rounded-xl bg-gradient-to-r from-cyan-950/40 to-slate-900 border-2 border-cyan-500/40 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-cyan-300 flex items-center gap-2">
-                <Target className="w-4 h-4 text-cyan-400" />
-                Instrucciones Claras para este Recuadro (Misión 1):
-              </span>
-              <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                mission1Completed ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-              }`}>
-                {mission1Completed ? "Objetivo Cumplido" : "Objetivo Pendiente"}
-              </span>
-            </div>
-
-            <ol className="list-decimal list-inside text-xs text-slate-200 space-y-1">
-              <li>Configura los controles del <strong>Principio Multiplicativo</strong>: Navegadores = 4, Sistemas Operativos = 2, Perfiles de Usuario = 3 (o la combinación 3 · 2 · 4).</li>
-              <li>Observa cómo se calcula automáticamente el espacio total de combinaciones: <strong>N = 4 · 2 · 3 = 24</strong>.</li>
-              <li>Comprueba el espacio de búsqueda criptográfico y cómo varía según la longitud de caracteres.</li>
-            </ol>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
-            <div className="space-y-0.5">
-              <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <Calculator className={`w-5 h-5 ${themeStyles.accentText}`} />
-                Estación 1: Principios de Conteo y Espacios de Prueba
-              </h3>
-              <p className="text-xs text-slate-400">
-                Cálculo del número total de casos de prueba mediante el Principio Multiplicativo: N = n₁ · n₂ · ··· · nₖ
-              </p>
-            </div>
-
-            <button
-              onClick={() => {
-                setNumNavs(4);
-                setNumSO(2);
-                setNumPerfiles(3);
-              }}
-              className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition-colors cursor-pointer border border-emerald-500/30 self-start sm:self-auto font-bold"
-            >
-              <Check className="w-3.5 h-3.5" /> Calibrar N = 24 Automáticamente
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 space-y-4">
-              <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Workflow className="w-4 h-4 text-cyan-400" /> Navegadores Compatibles (n₁):
-                  </span>
-                  <span className="font-mono font-black text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
-                    {numNavs} navegadores
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="6"
-                  step="1"
-                  value={numNavs}
-                  onChange={(e) => setNumNavs(Number(e.target.value))}
-                  className={`w-full h-2 rounded-lg bg-slate-800 ${themeStyles.sliderAccent} cursor-pointer`}
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>1 (Chrome)</span>
-                  <span>4 (Chrome, Firefox, Safari, Edge)</span>
-                  <span>6 opciones</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Server className="w-4 h-4 text-emerald-400" /> Sistemas Operativos (n₂):
-                  </span>
-                  <span className="font-mono font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                    {numSO} SOs
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="4"
-                  step="1"
-                  value={numSO}
-                  onChange={(e) => setNumSO(Number(e.target.value))}
-                  className={`w-full h-2 rounded-lg bg-slate-800 ${themeStyles.sliderAccent} cursor-pointer`}
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>1 (Linux)</span>
-                  <span>2 (Linux, Windows)</span>
-                  <span>4 plataformas</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Lock className="w-4 h-4 text-amber-400" /> Perfiles de Usuario (n₃):
-                  </span>
-                  <span className="font-mono font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">
-                    {numPerfiles} perfiles
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="5"
-                  step="1"
-                  value={numPerfiles}
-                  onChange={(e) => setNumPerfiles(Number(e.target.value))}
-                  className={`w-full h-2 rounded-lg bg-slate-800 ${themeStyles.sliderAccent} cursor-pointer`}
-                />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>1 (Admin)</span>
-                  <span>3 (Admin, Operador, Auditor)</span>
-                  <span>5 perfiles</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 space-y-4">
-              <div className="p-5 rounded-xl bg-black/50 border border-slate-800 space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs uppercase font-extrabold text-slate-400 tracking-wider">
-                    Fórmula de Conteo Aplicada
-                  </span>
-                  <span className={`px-2 py-0.5 rounded text-[11px] font-black ${
-                    totalTestConfigs === 24 ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-slate-800 text-slate-400"
-                  }`}>
-                    {totalTestConfigs === 24 ? "Misión 1 Completada (N = 24)" : "Ajusta a 24"}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-lg bg-black/60 border border-slate-800 font-mono text-center">
-                  <span className="text-xs text-slate-400 block mb-1">N = n₁ · n₂ · n₃</span>
-                  <span className="text-2xl font-black text-white">
-                    {numNavs} · {numSO} · {numPerfiles} ={" "}
-                    <strong className={totalTestConfigs === 24 ? "text-emerald-400" : "text-cyan-400"}>
-                      {totalTestConfigs}
-                    </strong>{" "}
-                    <span className="text-sm font-normal text-slate-300">casos posibles</span>
-                  </span>
-                </div>
-
-                <div className="pt-2 border-t border-slate-800/80 space-y-2">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                      <KeyRound className="w-4 h-4 text-amber-400" />
-                      Espacio de Búsqueda Clave (N = 10ᴸ):
-                    </span>
-                    <span className="font-mono text-amber-300 font-bold">
-                      L = {pwdLength} dígitos → {searchSpaceSize.toLocaleString()} claves
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="2"
-                    max="6"
-                    step="1"
-                    value={pwdLength}
-                    onChange={(e) => setPwdLength(Number(e.target.value))}
-                    className="w-full h-1.5 rounded-lg bg-slate-800 accent-amber-400 cursor-pointer"
-                  />
-                  <p className="text-[11px] text-slate-400 leading-tight">
-                    Un PIN de 4 dígitos admite 10⁴ = 10,000 combinaciones posibles sin bloqueo.
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
-                  <div className="flex justify-between text-slate-300 font-semibold">
-                    <span>Permutaciones P(5,3) [Importa el orden]:</span>
-                    <span className="font-mono text-emerald-400 font-bold">{permutationsCount} órdenes</span>
-                  </div>
-                  <div className="flex justify-between text-slate-300 font-semibold">
-                    <span>Combinaciones C(5,3) [Sin importar orden]:</span>
-                    <span className="font-mono text-cyan-400 font-bold">{combinationsCount} grupos</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Estación 2 */}
-        <section
-          ref={section2Ref}
-          className={`p-6 sm:p-8 rounded-2xl ${themeStyles.bgCard} transition-all duration-300 ${
-            guidedTourStep === 2 ? themeStyles.spotlightBorder : ""
-          } space-y-6`}
-        >
-          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/40 to-slate-900 border-2 border-amber-500/40 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
-                <Target className="w-4 h-4 text-amber-400" />
-                Instrucciones Claras para este Recuadro (Misión 2):
-              </span>
-              <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                mission2Completed ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-              }`}>
-                {mission2Completed ? "Objetivo Cumplido" : "Objetivo Pendiente"}
-              </span>
-            </div>
-
-            <ol className="list-decimal list-inside text-xs text-slate-200 space-y-1">
-              <li>En el <strong>Contador Modular Digital</strong>, establece el módulo: <strong>m = 16</strong>.</li>
-              <li>Ajusta el <strong>Estado Inicial</strong> en <strong>13</strong> y los <strong>Pasos / Incrementos</strong> en <strong>7</strong>.</li>
-              <li>Comprueba que la fórmula cíclica resuelva: <strong>(13 + 7) mod 16 = 20 mod 16 = 4</strong> (el estado final marcado debe ser 4).</li>
-            </ol>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
-            <div className="space-y-0.5">
-              <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <Clock className={`w-5 h-5 ${themeStyles.accentText}`} />
-                Estación 2: Aritmética Modular, Algoritmo de Euclides & Criptografía
-              </h3>
-              <p className="text-xs text-slate-400">
-                La congruencia a ≡ b (mod m) modela contadores cíclicos de hardware, buffers circulares y operaciones criptográficas tipo RSA.
-              </p>
-            </div>
-
-            <button
-              onClick={() => {
-                setCounterModulus(16);
-                setCounterInitial(13);
-                setCounterSteps(7);
-              }}
-              className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 transition-colors cursor-pointer border border-amber-500/30 self-start sm:self-auto font-bold"
-            >
-              <Check className="w-3.5 h-3.5" /> Calibrar Ejercicio del Libro (13 + 7 mod 16)
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="p-5 rounded-xl bg-black/40 border border-slate-800 space-y-4">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <Hash className="w-4 h-4 text-cyan-400" />
-                  Simulador de Contador Cíclico: x_nuevo = (x + incremento) mod m
-                </h4>
-
-                <div className="grid grid-cols-3 gap-3">
-                  <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">Módulo (m):</label>
-                    <select
-                      value={counterModulus}
-                      onChange={(e) => setCounterModulus(Number(e.target.value))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-400"
+          <RetoPanel side="right" className={`lg:col-span-6 p-5 rounded-2xl ${styles.bgCard} flex flex-col items-center space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white self-start">Índice Circular (mod 15): Inicio 4, Paso +6</h4>
+            <svg viewBox="0 0 220 220" className="w-48 h-48">
+              <circle cx="110" cy="110" r="82" fill="none" stroke="#334155" strokeWidth="2" />
+              {Array.from({ length: 15 }).map((_, i) => {
+                const angle = (i / 15) * Math.PI * 2 - Math.PI / 2;
+                const x = 110 + 82 * Math.cos(angle);
+                const y = 110 + 82 * Math.sin(angle);
+                const isCurrent = i === posCircular;
+                return (
+                  <g key={i}>
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={isCurrent ? 14 : 10}
+                      fill={isCurrent ? "#10b981" : "#0f172a"}
+                      stroke={isCurrent ? "#a7f3d0" : "#475569"}
+                      strokeWidth="2"
+                    />
+                    <text
+                      x={x}
+                      y={y + 4}
+                      textAnchor="middle"
+                      fill={isCurrent ? "#000000" : "#cbd5e1"}
+                      fontSize="10"
+                      fontWeight="bold"
                     >
-                      <option value={8}>m = 8 (Octal / 3 bits)</option>
-                      <option value={10}>m = 10 (Decimal)</option>
-                      <option value={12}>m = 12 (Horario)</option>
-                      <option value={16}>m = 16 (Hexadecimal / 4 bits)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">Estado Inicial (x):</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max={counterModulus - 1}
-                      value={counterInitial}
-                      onChange={(e) => setCounterInitial(Math.min(counterModulus - 1, Math.max(0, Number(e.target.value))))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">Saltos / Pasos:</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="32"
-                      value={counterSteps}
-                      onChange={(e) => setCounterSteps(Math.max(1, Number(e.target.value)))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <div className="flex flex-wrap gap-1.5 justify-center py-3 px-2 rounded-xl bg-black/60 border border-slate-800">
-                    {Array.from({ length: counterModulus }).map((_, idx) => {
-                      const isCurrent = idx === counterFinalState;
-                      const isStart = idx === counterInitial;
-                      return (
-                        <div
-                          key={idx}
-                          className={`w-9 h-9 rounded-lg flex flex-col items-center justify-center text-xs font-mono font-bold transition-all ${
-                            isCurrent
-                              ? "bg-amber-400 text-black ring-2 ring-amber-300 scale-110 shadow-[0_0_15px_rgba(251,191,36,0.5)]"
-                              : isStart
-                              ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400"
-                              : "bg-slate-900 text-slate-400 border border-slate-800"
-                          }`}
-                        >
-                          <span>{idx}</span>
-                          <span className="text-[8px] opacity-70">
-                            {isCurrent ? "FIN" : isStart ? "INI" : ""}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-center text-xs">
-                  <span className="text-slate-400">Cálculo en vivo: </span>
-                  <span className="text-white font-bold">
-                    ({counterInitial} + {counterSteps}) mod {counterModulus} = {counterInitial + counterSteps} mod {counterModulus} ={" "}
-                  </span>
-                  <strong className="text-amber-400 text-sm">{counterFinalState}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 space-y-4">
-              <div className="p-5 rounded-xl bg-black/40 border border-slate-800 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <Binary className="w-4 h-4 text-emerald-400" />
-                  Algoritmo de Euclides: MCD({gcdA}, {gcdB})
-                </h4>
-
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <label className="text-[10px] text-slate-400 block">Número A:</label>
-                    <input
-                      type="number"
-                      value={gcdA}
-                      onChange={(e) => setGcdA(Math.max(1, Number(e.target.value)))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs font-mono text-white"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <label className="text-[10px] text-slate-400 block">Número B:</label>
-                    <input
-                      type="number"
-                      value={gcdB}
-                      onChange={(e) => setGcdB(Math.max(1, Number(e.target.value)))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs font-mono text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1 max-h-36 overflow-y-auto pr-1 font-mono text-[11px]">
-                  {euclideanSteps.steps.map((step, idx) => (
-                    <div key={idx} className="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex justify-between text-slate-300">
-                      <span>
-                        {step.dividend} = {step.quotient} · ({step.divisor}) + <strong className="text-emerald-400">{step.remainder}</strong>
-                      </span>
-                      <span className="text-slate-500 text-[10px]">Paso {idx + 1}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="p-2.5 rounded bg-emerald-950/30 border border-emerald-500/30 text-xs flex justify-between items-center">
-                  <span className="text-emerald-300 font-bold">Máximo Común Divisor:</span>
-                  <span className="font-mono text-emerald-400 font-black text-sm">
-                    MCD({gcdA}, {gcdB}) = {euclideanSteps.result}
-                  </span>
-                </div>
-
-                <div className="pt-2 border-t border-slate-800/80 text-[11px] space-y-1">
-                  <span className="text-slate-400 block font-bold">Parámetros Criptográficos Didácticos (RSA):</span>
-                  <div className="flex justify-between font-mono text-slate-300">
-                    <span>Primos p = 5, q = 11</span>
-                    <span className="text-cyan-400">n = p · q = {modulusN}</span>
-                  </div>
-                  <div className="flex justify-between font-mono text-slate-300">
-                    <span>Función de Euler φ(n) = (5-1)(11-1)</span>
-                    <span className="text-cyan-400">φ(n) = {eulerTotient}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Estación 3 */}
-        <section
-          ref={section3Ref}
-          className={`p-6 sm:p-8 rounded-2xl ${themeStyles.bgCard} transition-all duration-300 ${
-            guidedTourStep === 3 ? themeStyles.spotlightBorder : ""
-          } space-y-6`}
-        >
-          <div className="p-4 rounded-xl bg-gradient-to-r from-teal-950/40 to-slate-900 border-2 border-teal-500/40 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-teal-300 flex items-center gap-2">
-                <Target className="w-4 h-4 text-teal-400" />
-                Instrucciones Claras para este Recuadro (Misión 3):
-              </span>
-              <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                mission3Completed ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-              }`}>
-                {mission3Completed ? "Objetivo Cumplido" : "Objetivo Pendiente"}
-              </span>
-            </div>
-
-            <ol className="list-decimal list-inside text-xs text-slate-200 space-y-1">
-              <li>Observa el grafo de 4 servidores: <strong>A</strong> (Web), <strong>B</strong> (Router), <strong>C</strong> (Switch Core) y <strong>D</strong> (Base de Datos).</li>
-              <li>Haz clic en el enlace <strong>C — D</strong> en la lista de conexiones para desactivarlo (simulando corte de fibra o caída de enlace).</li>
-              <li>Verifica que el <strong>Servidor D quede en estado AISLADO</strong>, demostrando el punto de falla único analizado en el libro.</li>
-            </ol>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
-            <div className="space-y-0.5">
-              <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <Network className={`w-5 h-5 ${themeStyles.accentText}`} />
-                Estación 3: Análisis de Topología de Redes & Grafos G = (V, E)
-              </h3>
-              <p className="text-xs text-slate-400">
-                Caso integrador del libro: cuatro servidores conectados mediante aristas bidireccionales con grado y análisis de conectividad.
-              </p>
-            </div>
-
-            <button
-              onClick={() => {
-                setNetworkEdges(
-                  INITIAL_EDGES.map((edge) => (edge.id === "CD" ? { ...edge, active: false } : { ...edge, active: true }))
+                      {i}
+                    </text>
+                  </g>
                 );
-              }}
-              className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 transition-colors cursor-pointer border border-teal-500/30 self-start sm:self-auto font-bold"
+              })}
+              <text x="110" y="106" textAnchor="middle" fill="#94a3b8" fontSize="11">
+                Turno {turnos}
+              </text>
+              <text x="110" y="124" textAnchor="middle" fill="#34d399" fontSize="16" fontWeight="bold">
+                pos = {posCircular}
+              </text>
+            </svg>
+
+            <div className="flex gap-2 w-full">
+              <button
+                onClick={() => setTurnos((t) => t + 1)}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black cursor-pointer ${styles.accentBg}`}
+              >
+                Avanzar +1 turno (+6 mod 15)
+              </button>
+              <button
+                onClick={() => setTurnos(0)}
+                className="py-2 px-3 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-slate-300 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </RetoPanel>
+        </div>
+      )}
+
+      {/* MISIÓN 3: DIJKSTRA */}
+      {activeMission === 2 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <RetoPanel side="left" className={`lg:col-span-7 p-5 rounded-2xl ${styles.bgCard} space-y-3`}>
+            <h4 className="font-extrabold text-sm text-white">Haz clic en los nodos en orden de visita Dijkstra (desde A)</h4>
+            <svg viewBox="0 0 400 210" className="w-full rounded-xl bg-black/40 border border-white/10">
+              {/* Edges */}
+              {[
+                { x1: 70, y1: 105, x2: 200, y2: 45, w: "3", lx: 128, ly: 64 },
+                { x1: 70, y1: 105, x2: 200, y2: 165, w: "1", lx: 128, ly: 148, best: true },
+                { x1: 200, y1: 165, x2: 200, y2: 45, w: "1", lx: 214, ly: 108, best: true },
+                { x1: 200, y1: 45, x2: 330, y2: 105, w: "2", lx: 272, ly: 64, best: true },
+                { x1: 200, y1: 165, x2: 330, y2: 105, w: "6", lx: 272, ly: 148 },
+              ].map((e, i) => (
+                <g key={i}>
+                  <line
+                    x1={e.x1}
+                    y1={e.y1}
+                    x2={e.x2}
+                    y2={e.y2}
+                    stroke={dijkstraExact && e.best ? "#10b981" : "#475569"}
+                    strokeWidth={dijkstraExact && e.best ? "3.5" : "2"}
+                  />
+                  <text x={e.lx} y={e.ly} fill="#fbbf24" fontSize="13" fontWeight="bold">
+                    {e.w}
+                  </text>
+                </g>
+              ))}
+              {/* Nodes */}
+              {[
+                { id: "A", x: 70, y: 105 },
+                { id: "B", x: 200, y: 45 },
+                { id: "C", x: 200, y: 165 },
+                { id: "D", x: 330, y: 105 },
+              ].map((n) => {
+                const idx = visitedOrder.indexOf(n.id);
+                const visited = idx !== -1;
+                return (
+                  <g key={n.id} onClick={() => handleVisitNode(n.id)} className="cursor-pointer">
+                    <circle
+                      cx={n.x}
+                      cy={n.y}
+                      r="22"
+                      fill={visited ? "#10b981" : "#0f172a"}
+                      stroke={visited ? "#a7f3d0" : "#38bdf8"}
+                      strokeWidth="2.5"
+                    />
+                    <text
+                      x={n.x}
+                      y={n.y + 5}
+                      textAnchor="middle"
+                      fill={visited ? "#000000" : "#ffffff"}
+                      fontSize="14"
+                      fontWeight="bold"
+                    >
+                      {n.id}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </RetoPanel>
+
+          <RetoPanel side="right" className={`lg:col-span-5 p-5 rounded-2xl ${styles.bgCard} space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white">Secuencia Seleccionada</h4>
+            <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 font-mono text-sm text-cyan-300">
+              {visitedOrder.join(" → ")}
+            </div>
+            <div className="text-xs text-slate-300 space-y-1">
+              <div>• d(A) = 0</div>
+              <div>• d(C) = 1 (menor vecino desde A)</div>
+              <div>• d(B) = min(3, 1 + 1) = 2</div>
+              <div>• d(D) = min(1 + 6, 2 + 2) = 4</div>
+            </div>
+            <button
+              onClick={resetDijkstra}
+              className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 cursor-pointer"
             >
-              <Check className="w-3.5 h-3.5" /> Simular Caída Enlace C-D (Aislar D)
+              Reiniciar recorrido
             </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 p-5 rounded-xl bg-black/50 border border-slate-800 space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-bold text-slate-300 flex items-center gap-2">
-                  <Share2 className="w-4 h-4 text-cyan-400" />
-                  Topología de Servidores G = (V, E)
-                </span>
-                <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                  reachabilityFromA.canReachD
-                    ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-                    : "bg-red-500/20 text-red-300 border border-red-500/40"
-                }`}>
-                  {reachabilityFromA.canReachD ? "Ruta A → D Operativa" : "Alerta: Servidor D Inaccesible"}
-                </span>
+            {dijkstraExact && (
+              <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>¡Ruta óptima A → C → B → D con costo total 4!</span>
               </div>
-
-              <div className="relative w-full h-64 bg-slate-950/80 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
-                <svg className="w-full h-full" viewBox="0 0 400 300">
-                  {networkEdges.map((edge) => {
-                    const fromNode = INITIAL_NODES.find((n) => n.id === edge.from)!;
-                    const toNode = INITIAL_NODES.find((n) => n.id === edge.to)!;
-                    return (
-                      <g key={edge.id} className="cursor-pointer" onClick={() => toggleEdge(edge.id)}>
-                        <line
-                          x1={fromNode.x}
-                          y1={fromNode.y}
-                          x2={toNode.x}
-                          y2={toNode.y}
-                          stroke={edge.active ? (edge.id === "CD" ? "#14B8A6" : "#0EA5E9") : "#ef4444"}
-                          strokeWidth={edge.active ? 3 : 2}
-                          strokeDasharray={edge.active ? "none" : "5,5"}
-                          className="transition-all"
-                        />
-                        <rect
-                          x={(fromNode.x + toNode.x) / 2 - 14}
-                          y={(fromNode.y + toNode.y) / 2 - 9}
-                          width={28}
-                          height={18}
-                          rx={4}
-                          fill={edge.active ? "#0f172a" : "#450a0a"}
-                          stroke={edge.active ? "#38bdf8" : "#f87171"}
-                          strokeWidth={1}
-                        />
-                        <text
-                          x={(fromNode.x + toNode.x) / 2}
-                          y={(fromNode.y + toNode.y) / 2 + 4}
-                          textAnchor="middle"
-                          fill={edge.active ? "#e2e8f0" : "#fca5a5"}
-                          fontSize={10}
-                          fontWeight="bold"
-                          fontFamily="monospace"
-                        >
-                          {edge.latency}ms
-                        </text>
-                      </g>
-                    );
-                  })}
-
-                  {INITIAL_NODES.map((node) => {
-                    const isReachable = node.id === "A" || reachabilityFromA.visitedNodes.includes(node.id);
-                    return (
-                      <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
-                        <circle
-                          r={22}
-                          fill={isReachable ? "#042f2e" : "#450a0a"}
-                          stroke={isReachable ? "#10b981" : "#ef4444"}
-                          strokeWidth={3}
-                          className="transition-all"
-                        />
-                        <text
-                          y={4}
-                          textAnchor="middle"
-                          fill="#ffffff"
-                          fontSize={13}
-                          fontWeight="900"
-                          fontFamily="monospace"
-                        >
-                          {node.id}
-                        </text>
-                        <text
-                          y={34}
-                          textAnchor="middle"
-                          fill={isReachable ? "#94a3b8" : "#f87171"}
-                          fontSize={9}
-                          fontWeight="bold"
-                        >
-                          {node.label}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div className="flex justify-between items-center text-[11px] text-slate-400 font-mono">
-                <span>Haz clic sobre cualquier arista para conectar o desconectar el enlace.</span>
-                <button
-                  onClick={() => setNetworkEdges(INITIAL_EDGES)}
-                  className="text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" /> Restaurar enlaces
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 space-y-4">
-              <div className="p-5 rounded-xl bg-black/40 border border-slate-800 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
-                  <span>Grados de los Vértices deg(v)</span>
-                  <span className="text-emerald-400 font-mono">Servidor C = Core</span>
-                </h4>
-
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                  <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px]">Servidor Web A:</span>
-                    <strong className="text-white text-sm">deg(A) = {nodeDegrees.A}</strong>
-                  </div>
-                  <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px]">Router B:</span>
-                    <strong className="text-white text-sm">deg(B) = {nodeDegrees.B}</strong>
-                  </div>
-                  <div className="p-2.5 rounded bg-slate-900 border border-cyan-500/30">
-                    <span className="text-cyan-400 block text-[10px]">Switch Central C:</span>
-                    <strong className="text-cyan-300 text-sm">deg(C) = {nodeDegrees.C} (Máximo)</strong>
-                  </div>
-                  <div className={`p-2.5 rounded border ${
-                    nodeDegrees.D === 0 ? "bg-red-950/40 border-red-500/50 text-red-300" : "bg-slate-900 border-slate-800 text-white"
-                  }`}>
-                    <span className="text-slate-400 block text-[10px]">Base de Datos D:</span>
-                    <strong className="text-sm">deg(D) = {nodeDegrees.D} {nodeDegrees.D === 0 ? "(Aislado)" : ""}</strong>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-800/80 space-y-2 text-xs">
-                  <span className="font-bold text-slate-300 block">Preguntas de Validación del Caso:</span>
-                  
-                  <div className="p-2 rounded bg-slate-900/80 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px]">¿Existe camino entre A y D?</span>
-                    <span className={`font-bold ${reachabilityFromA.canReachD ? "text-emerald-400" : "text-red-400"}`}>
-                      {reachabilityFromA.canReachD ? "Sí: A → C → D (o A → B → C → D)" : "No existe camino (D está aislado)"}
-                    </span>
-                  </div>
-
-                  <div className="p-2 rounded bg-slate-900/80 border border-slate-800">
-                    <span className="text-slate-400 block text-[10px]">¿Qué sucede si falla el enlace (C, D)?</span>
-                    <span className="text-slate-200">
-                      El servidor D queda completamente incomunicado porque su única conexión depende de C.
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Estación 4: envío */}
-        <section
-          ref={section4Ref}
-          className={`p-6 sm:p-8 rounded-2xl ${themeStyles.bgCard} transition-all duration-300 ${
-            guidedTourStep === 4 ? themeStyles.spotlightBorder : ""
-          } flex flex-col md:flex-row items-center justify-between gap-6`}
-        >
-          <div className="space-y-1 max-w-xl">
-            <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded text-[11px] font-extrabold uppercase tracking-wider ${themeStyles.badgeClass}`}>
-                Estación 4: Certificación de Reto
-              </span>
-              <span className="text-xs text-amber-400 font-bold flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5" /> +50 TortuPuntos & Racha de Estudio
-              </span>
-            </div>
-            <h3 className="text-xl font-black text-white">Validación de Solución del Capítulo 2</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {allMissionsCompleted ? (
-                <span className="text-emerald-300 font-bold block">
-                  Has completado las 3 misiones con éxito. Presiona el botón para certificar tu nota en el servidor y acreditar tus 50 TortuPuntos.
-                </span>
-              ) : (
-                <span className="text-slate-300 block">
-                  Debes completar las 3 misiones marcadas en la consola superior antes de enviar tu solución (Progreso actual: {completedMissionsCount}/3).
-                </span>
-              )}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4 flex-shrink-0">
-            {isCompleted ? (
-              <div className="flex items-center gap-3 px-6 py-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
-                <Check className="w-5 h-5" />
-                <div className="text-left">
-                  <span className="font-black text-sm block">Reto Completado con Éxito</span>
-                  <span className="text-[10px] opacity-80">+50 TortuPuntos Registrados en SQLite</span>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={handleSubmitSolution}
-                disabled={isSubmitting || !allMissionsCompleted}
-                className={`flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-black text-sm transition-all cursor-pointer ${
-                  allMissionsCompleted
-                    ? themeStyles.accentBg
-                    : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-60"
-                }`}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Sparkles className="w-4 h-4 animate-spin" /> Registrando en Servidor...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" /> Enviar Solución del Reto
-                  </>
-                )}
-              </button>
             )}
-          </div>
-        </section>
+          </RetoPanel>
+        </div>
+      )}
 
-      </main>
-
-      {/* Recorrido guiado */}
-      <AnimatePresence>
-        {guidedTourStep !== null && (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            className="fixed bottom-4 inset-x-4 max-w-3xl mx-auto z-40 p-4 rounded-2xl bg-neutral-950/95 border-2 border-emerald-500/50 backdrop-blur-xl shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white"
-          >
-            <div className="flex items-start sm:items-center gap-3">
-              <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 flex-shrink-0">
-                <Target className="w-5 h-5" />
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                    Paso {guidedTourStep} de 4
-                  </span>
-                  <h4 className="font-extrabold text-sm text-white">
-                    {guidedTourStep === 1 && "Estación 1: Principio Multiplicativo (N = 24)"}
-                    {guidedTourStep === 2 && "Estación 2: Contador Modular (13 + 7 mod 16 = 4)"}
-                    {guidedTourStep === 3 && "Estación 3: Corte de Enlace Crítico C-D y Aislamiento"}
-                    {guidedTourStep === 4 && "Estación 4: Enviar Solución y Recibir Puntos"}
-                  </h4>
-                </div>
-                <p className="text-xs text-slate-300">
-                  {guidedTourStep === 1 && "El recuadro resaltado te indica ajustar Navegadores (4), SO (2) y Perfiles (3) para lograr N = 24."}
-                  {guidedTourStep === 2 && "Ajusta el contador a m = 16, estado 13 con 7 saltos para obtener residuo 4."}
-                  {guidedTourStep === 3 && "Haz clic en el enlace C-D para aislar el nodo de Base de Datos D."}
-                  {guidedTourStep === 4 && "Presiona 'Enviar Solución' para validar tus +50 TortuPuntos."}
-                </p>
-              </div>
+      {/* MISIÓN 4: ANILLO DE SERVIDORES */}
+      {activeMission === 3 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <RetoPanel side="left" className={`lg:col-span-6 p-5 rounded-2xl ${styles.bgCard} flex flex-col items-center space-y-3`}>
+            <h4 className="font-extrabold text-sm text-white self-start">Haz clic en los enlaces para simular fallos</h4>
+            <svg viewBox="0 0 260 200" className="w-full max-w-xs rounded-xl bg-black/40 border border-white/10">
+              {[
+                { idx: 0, x1: 60, y1: 45, x2: 200, y2: 45, label: "A-B" },
+                { idx: 1, x1: 200, y1: 45, x2: 200, y2: 155, label: "B-C" },
+                { idx: 2, x1: 200, y1: 155, x2: 60, y2: 155, label: "C-D" },
+                { idx: 3, x1: 60, y1: 155, x2: 60, y2: 45, label: "D-A" },
+              ].map((edge) => {
+                const failed = linkFailures[edge.idx];
+                return (
+                  <line
+                    key={edge.idx}
+                    x1={edge.x1}
+                    y1={edge.y1}
+                    x2={edge.x2}
+                    y2={edge.y2}
+                    stroke={failed ? "#f43f5e" : "#10b981"}
+                    strokeWidth="6"
+                    strokeDasharray={failed ? "6 4" : undefined}
+                    className="cursor-pointer"
+                    onClick={() => toggleLink(edge.idx)}
+                  />
+                );
+              })}
+              {[
+                { id: "A", x: 60, y: 45 },
+                { id: "B", x: 200, y: 45 },
+                { id: "C", x: 200, y: 155 },
+                { id: "D", x: 60, y: 155 },
+              ].map((n) => (
+                <g key={n.id}>
+                  <circle cx={n.x} cy={n.y} r="18" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
+                  <text x={n.x} y={n.y + 5} textAnchor="middle" fill="#fff" fontSize="13" fontWeight="bold">
+                    {n.id}
+                  </text>
+                </g>
+              ))}
+            </svg>
+            <div
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                ringConnected
+                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                  : "bg-rose-500/15 border-rose-500/40 text-rose-300"
+              }`}
+            >
+              {ringConnected
+                ? `Red CONECTADA (${failedCount} enlace caído)`
+                : `Red PARTICIONADA (${failedCount} enlaces caídos)`}
             </div>
+          </RetoPanel>
 
-            <div className="flex items-center justify-end gap-2 flex-shrink-0">
-              {guidedTourStep > 1 && (
+          <RetoPanel side="right" className={`lg:col-span-6 p-5 rounded-2xl ${styles.bgCard} space-y-4`}>
+            <h4 className="font-extrabold text-sm text-white">Conteo de Estados Conectados (de 2⁴ = 16)</h4>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Cada uno de los 4 enlaces puede estar activo o caído (16 estados en total). ¿En cuántos de esos 16 estados
+              todos los servidores siguen comunicados entre sí?
+            </p>
+            <div className="grid grid-cols-4 gap-2">
+              {["1", "4", "5", "8"].map((val) => (
                 <button
-                  onClick={() => setGuidedTourStep((prev) => (prev ? prev - 1 : 1))}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 transition-colors cursor-pointer flex items-center gap-1"
+                  key={val}
+                  onClick={() => setConnectedStatesAnswer(val)}
+                  className={`py-2.5 rounded-xl border text-sm font-mono font-black cursor-pointer ${
+                    connectedStatesAnswer === val ? styles.buttonActive : "bg-black/30 border-white/10 text-slate-300"
+                  }`}
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Anterior
+                  {val}
                 </button>
-              )}
-
-              {guidedTourStep < 4 ? (
-                <button
-                  onClick={() => setGuidedTourStep((prev) => (prev ? prev + 1 : 2))}
-                  className="px-4 py-1.5 rounded-xl text-xs font-black bg-emerald-400 text-black hover:bg-emerald-300 transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  Siguiente <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => setGuidedTourStep(null)}
-                  className="px-4 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-black hover:bg-amber-300 transition-colors cursor-pointer"
-                >
-                  Finalizar Tour
-                </button>
-              )}
-
-              <button
-                onClick={() => setGuidedTourStep(null)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-                title="Cerrar barra guiada"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+            <div className="text-xs text-slate-400">
+              Pista rápida: suma 0 fallos + 1 fallo cualquiera.
+            </div>
+          </RetoPanel>
+        </div>
+      )}
+    </RetoShell>
   );
 }
-

@@ -11,5 +11,5 @@ export interface ConfigRuta {
 export const rutaConfig: ConfigRuta = {
   modo: "todos",
   porcentajeMinimo: 70,
-  totalCapitulos: 4,
+  totalCapitulos: 5,
 };

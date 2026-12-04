@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { capituloDesbloqueado, capituloCompletado, mezclarRegistro, Progreso, RegistroCapitulo } from "./logica.ts";
 import { ConfigRuta } from "../config/ruta.ts";
 
-const todos: ConfigRuta = { modo: "todos", porcentajeMinimo: 70, totalCapitulos: 4 };
-const porcentaje: ConfigRuta = { modo: "porcentaje", porcentajeMinimo: 70, totalCapitulos: 4 };
+const todos: ConfigRuta = { modo: "todos", porcentajeMinimo: 70, totalCapitulos: 5 };
+const porcentaje: ConfigRuta = { modo: "porcentaje", porcentajeMinimo: 70, totalCapitulos: 5 };
 
 function reg(capitulo: number, resueltos: number, totales = 3, completado = false): RegistroCapitulo {
   return {
@@ -63,7 +63,12 @@ test("un intento fallido no baja el progreso", () => {
   assert.equal(despues.retosResueltos, 3);
 });
 
+test("capítulo 4 completo abre el 5", () => {
+  const p: Progreso = { 1: reg(1, 3), 2: reg(2, 3), 3: reg(3, 3), 4: reg(4, 4) };
+  assert.equal(capituloDesbloqueado(p, 5, todos), true);
+});
+
 test("capítulos fuera de rango no se abren", () => {
   assert.equal(capituloDesbloqueado({}, 0, todos), false);
-  assert.equal(capituloDesbloqueado({}, 5, todos), false);
+  assert.equal(capituloDesbloqueado({}, 6, todos), false);
 });

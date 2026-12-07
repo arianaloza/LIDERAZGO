@@ -42,39 +42,55 @@
     ([xshift=1.25cm,yshift=1.25cm]current page.south west)
     rectangle ([xshift=-1.25cm,yshift=-1.25cm]current page.north east);
 
-  % Etiqueta superior
-  \node[anchor=north,draw=tmOro,fill=tmBosqueOscuro,rounded corners=6pt,inner xsep=14pt,inner ysep=6pt,
-        text=tmOro,font=\sffamily\bfseries\normalsize,align=center]
-       at ([yshift=-2.6cm]current page.north) {EDICI\'ON UNIVERSITARIA \;\textbullet\; TORTUMATH};
-
-  % Titulo principal
-  \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.82\paperwidth]
-       at ([yshift=5.2cm]current page.center) {Matem\'aticas para};
-  \node[anchor=center,text=tmMenta,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.85\paperwidth]
-       at ([yshift=3.4cm]current page.center) {Ingenier\'ia de Sistemas};
-
-  % Linea divisoria dorada
-  \draw[tmOro,line width=1.5pt]
-    ([xshift=-5.4cm,yshift=1.8cm]current page.center) -- ([xshift=5.4cm,yshift=1.8cm]current page.center);
-
-  % Slogan de TortuMath
-  \node[anchor=center,text=tmOro,font=\sffamily\itshape\large,align=center,text width=0.78\paperwidth]
-       at ([yshift=0.95cm]current page.center)
-       {<<Paso firme, l\'ogica clara: domina la matem\'atica desde los cimientos.>>};
-
-  % Logo principal de TortuMath (PNG sin fondo)
-  \node[anchor=center] at ([yshift=-3.6cm]current page.center)
-       {\includegraphics[width=6.4cm,height=6.4cm,keepaspectratio]{imagenes/TortuLogo.png}};
-
-  % Pie de portada
-  \node[anchor=south,text=tmCrema,font=\sffamily\bfseries\normalsize,align=center]
-       at ([yshift=3.5cm]current page.south)
-       {Gisselle Severich \;\textbullet\; Luzmila Pati \;\textbullet\; Jery Loza \;\textbullet\; Isacc Mealla};
-  \node[anchor=south,text=tmOro,font=\sffamily\small\bfseries,align=center]
-       at ([yshift=2.4cm]current page.south)
-       {NIVEL UNIVERSITARIO \;\textbullet\; PRIMERA EDICI\'ON 2026};
-  \node[anchor=south,text=tmCrema,opacity=0.80,font=\sffamily\footnotesize,align=center]
-       at ([yshift=1.5cm]current page.south)
-       {Teor\'ia, talleres aplicados y laboratorios interactivos con c\'odigo QR};
+  % Etiqueta superior y textos adaptables a A4 o A5
+  \ifdim\paperheight<25cm
+    \node[anchor=north,draw=tmOro,fill=tmBosqueOscuro,rounded corners=5pt,inner xsep=10pt,inner ysep=4pt,
+          text=tmOro,font=\sffamily\bfseries\footnotesize,align=center]
+         at ([yshift=-1.6cm]current page.north) {EDICI\'ON UNIVERSITARIA \;\textbullet\; TORTUMATH};
+    \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{26}{30}\selectfont,align=center,text width=0.84\paperwidth]
+         at ([yshift=4.0cm]current page.center) {Matem\'aticas para};
+    \node[anchor=center,text=tmMenta,font=\sffamily\bfseries\fontsize{26}{30}\selectfont,align=center,text width=0.86\paperwidth]
+         at ([yshift=2.6cm]current page.center) {Ingenier\'ia de Sistemas};
+    \draw[tmOro,line width=1.2pt]
+      ([xshift=-3.8cm,yshift=1.4cm]current page.center) -- ([xshift=3.8cm,yshift=1.4cm]current page.center);
+    \node[anchor=center,text=tmOro,font=\sffamily\itshape\small,align=center,text width=0.80\paperwidth]
+         at ([yshift=0.7cm]current page.center)
+         {<<Paso firme, l\'ogica clara: domina la matem\'atica desde los cimientos.>>};
+    \node[anchor=center] at ([yshift=-2.5cm]current page.center)
+         {\includegraphics[width=4.4cm,height=4.4cm,keepaspectratio]{imagenes/TortuLogo.png}};
+    \node[anchor=south,text=tmCrema,font=\sffamily\bfseries\footnotesize,align=center]
+         at ([yshift=2.4cm]current page.south)
+         {Gisselle Severich \;\textbullet\; Luzmila Pati \;\textbullet\; Jery Loza \;\textbullet\; Isacc Mealla};
+    \node[anchor=south,text=tmOro,font=\sffamily\scriptsize\bfseries,align=center]
+         at ([yshift=1.7cm]current page.south)
+         {NIVEL UNIVERSITARIO \;\textbullet\; PRIMERA EDICI\'ON 2026};
+    \node[anchor=south,text=tmCrema,opacity=0.80,font=\sffamily\scriptsize,align=center]
+         at ([yshift=1.1cm]current page.south)
+         {Teor\'ia, talleres aplicados y laboratorios interactivos con c\'odigo QR};
+  \else
+    \node[anchor=north,draw=tmOro,fill=tmBosqueOscuro,rounded corners=6pt,inner xsep=14pt,inner ysep=6pt,
+          text=tmOro,font=\sffamily\bfseries\normalsize,align=center]
+         at ([yshift=-2.6cm]current page.north) {EDICI\'ON UNIVERSITARIA \;\textbullet\; TORTUMATH};
+    \node[anchor=center,text=tmCrema,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.82\paperwidth]
+         at ([yshift=5.2cm]current page.center) {Matem\'aticas para};
+    \node[anchor=center,text=tmMenta,font=\sffamily\bfseries\fontsize{38}{44}\selectfont,align=center,text width=0.85\paperwidth]
+         at ([yshift=3.4cm]current page.center) {Ingenier\'ia de Sistemas};
+    \draw[tmOro,line width=1.5pt]
+      ([xshift=-5.4cm,yshift=1.8cm]current page.center) -- ([xshift=5.4cm,yshift=1.8cm]current page.center);
+    \node[anchor=center,text=tmOro,font=\sffamily\itshape\large,align=center,text width=0.78\paperwidth]
+         at ([yshift=0.95cm]current page.center)
+         {<<Paso firme, l\'ogica clara: domina la matem\'atica desde los cimientos.>>};
+    \node[anchor=center] at ([yshift=-3.6cm]current page.center)
+         {\includegraphics[width=6.4cm,height=6.4cm,keepaspectratio]{imagenes/TortuLogo.png}};
+    \node[anchor=south,text=tmCrema,font=\sffamily\bfseries\normalsize,align=center]
+         at ([yshift=3.5cm]current page.south)
+         {Gisselle Severich \;\textbullet\; Luzmila Pati \;\textbullet\; Jery Loza \;\textbullet\; Isacc Mealla};
+    \node[anchor=south,text=tmOro,font=\sffamily\small\bfseries,align=center]
+         at ([yshift=2.4cm]current page.south)
+         {NIVEL UNIVERSITARIO \;\textbullet\; PRIMERA EDICI\'ON 2026};
+    \node[anchor=south,text=tmCrema,opacity=0.80,font=\sffamily\footnotesize,align=center]
+         at ([yshift=1.5cm]current page.south)
+         {Teor\'ia, talleres aplicados y laboratorios interactivos con c\'odigo QR};
+  \fi
 \end{tikzpicture}
 \end{titlepage}

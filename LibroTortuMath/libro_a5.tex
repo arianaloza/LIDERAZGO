@@ -32,6 +32,37 @@
   \end{adjustbox}%
 }
 
+% Ajustar mapas mentales, diagramas "Como se hace" y formulas anotadas al ancho A5
+\renewcommand{\tmmapa}[2]{%
+\begin{center}\adjustbox{max width=\linewidth}{\begin{tikzpicture}[every node/.style={align=center,font=\sffamily\small}]
+  \node[circle,fill=tmNavy,text=tmCrema,font=\sffamily\bfseries,inner sep=6pt,text width=2.4cm] (c) {#1};
+  \foreach \t [count=\i from 0] in {#2}{%
+    \pgfmathsetmacro{\ang}{90-60*\i}
+    \node[rounded corners=6pt,fill=tmAzulClaro,draw=tmAzul,line width=0.8pt,text width=3.1cm,inner sep=5pt]
+      (r\i) at (\ang:4.3cm and 3.1cm) {\t};
+    \draw[tmOro,line width=1.2pt] (c) -- (r\i);}
+\end{tikzpicture}}\end{center}}
+\renewcommand{\tmcomo}[2]{%
+\begin{tcolorbox}[enhanced,colback=white,colframe=tmMorado,boxrule=0.8pt,arc=6pt,before skip=10pt,after skip=10pt,
+  title={\ding{228}\; C\'omo se hace: #1},fonttitle=\sffamily\bfseries\small,colbacktitle=tmMorado,coltitle=white,left=1mm,right=1mm]
+\centering
+\adjustbox{max width=\linewidth}{%
+\begin{tikzpicture}[start chain=going right,node distance=5mm,every node/.style={font=\sffamily\scriptsize},
+  every join/.style={-{Stealth},tmOro,line width=1.5pt}]
+ \foreach \t [count=\i] in {#2}{%
+  \node[on chain,join,draw=tmMorado,fill=tmMorado!8,rounded corners=5pt,text width=2.5cm,align=center,inner sep=4pt,minimum height=1.5cm]
+   {\textcolor{tmMorado}{\textbf{\i}}\\\t};}
+\end{tikzpicture}}
+\end{tcolorbox}}
+\renewcommand{\tmformulanota}[3]{%
+\par\vspace{6pt}\begin{center}\adjustbox{max width=\linewidth}{\begin{tikzpicture}[every node/.style={font=\sffamily\scriptsize}]
+ \node[draw=tmAmbar,fill=tmAmbarClaro,rounded corners=5pt,inner sep=7pt,line width=1pt,font=\normalsize] (f) {$\displaystyle #1$};
+ \node[draw=tmAzul,fill=tmAzulClaro,rounded corners=9pt,align=center,text width=3.7cm,inner sep=4pt] (a) at ([xshift=-3.6cm,yshift=-1.7cm]f.south) {#2};
+ \node[draw=tmVerde,fill=tmVerdeClaro,rounded corners=9pt,align=center,text width=3.7cm,inner sep=4pt] (b) at ([xshift=3.6cm,yshift=-1.7cm]f.south) {#3};
+ \draw[-{Stealth},tmAzul,line width=1.3pt] (a.north) to[bend left=18] ([xshift=-0.9cm]f.south);
+ \draw[-{Stealth},tmVerde,line width=1.3pt] (b.north) to[bend right=18] ([xshift=0.9cm]f.south);
+\end{tikzpicture}}\end{center}\par\vspace{4pt}}
+
 \begin{document}
 \frontmatter
 \input{capitulos/portada}
